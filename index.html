@@ -3,30 +3,43 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Katalog Barang Jualan</title>
+  <title>Katalog Barang Gudang Preloved</title>
   <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
     body {
-      font-family: system-ui, -apple-system, sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       margin: 0;
-      padding: 24px 16px;
+      padding: 0 0 32px 0;
       background: #f8fafc;
       color: #1e293b;
     }
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(248, 250, 252, 0.95);
+      backdrop-filter: blur(8px);
+      padding: 16px 14px 12px;
+      border-bottom: 1px solid #e2e8f0;
+    }
     h1 {
       text-align: center;
-      margin: 0 0 20px 0;
-      font-size: 1.75rem;
+      margin: 0 0 12px 0;
+      font-size: 1.35rem;
+      color: #0f172a;
     }
     .search-box {
-      max-width: 420px;
-      margin: 0 auto 24px;
+      max-width: 480px;
+      margin: 0 auto;
       display: block;
       width: 100%;
-      padding: 12px 16px;
+      padding: 11px 16px;
       border: 1px solid #cbd5e1;
       border-radius: 10px;
       font-size: 16px;
-      box-sizing: border-box;
       background: #ffffff;
       outline: none;
     }
@@ -34,70 +47,236 @@
       border-color: #16a34a;
       box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.12);
     }
+    .container {
+      max-width: 1100px;
+      margin: 16px auto 0;
+      padding: 0 12px;
+    }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-      gap: 16px;
-      max-width: 1100px;
-      margin: 0 auto;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
     }
     .card {
       background: #ffffff;
       border-radius: 12px;
-      padding: 14px;
+      padding: 10px;
       border: 1px solid #e2e8f0;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
       display: flex;
       flex-direction: column;
+      position: relative;
     }
-    .card img {
+    .card.sold {
+      opacity: 0.85;
+    }
+    .card.sold h3 {
+      color: #dc2626;
+      text-decoration: line-through;
+      text-decoration-thickness: 2px;
+    }
+    .card.sold .price {
+      color: #94a3b8;
+      text-decoration: line-through;
+    }
+    .img-wrap {
+      position: relative;
       width: 100%;
-      height: 210px;
-      object-fit: cover;
+      aspect-ratio: 1 / 1;
       border-radius: 8px;
-      margin-bottom: 12px;
+      overflow: hidden;
+      margin-bottom: 8px;
       background: #f1f5f9;
+      cursor: zoom-in;
+    }
+    .img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.2s ease;
+    }
+    .img-wrap:active img {
+      transform: scale(0.98);
+    }
+    .zoom-hint {
+      position: absolute;
+      right: 6px;
+      bottom: 6px;
+      background: rgba(15, 23, 42, 0.65);
+      color: #ffffff;
+      font-size: 11px;
+      padding: 3px 6px;
+      border-radius: 6px;
+      pointer-events: none;
     }
     .no-img {
       width: 100%;
-      height: 210px;
+      aspect-ratio: 1 / 1;
       border-radius: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 8px;
       background: #f1f5f9;
       color: #94a3b8;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 0.9rem;
+      font-size: 0.85rem;
+      text-align: center;
+      padding: 8px;
     }
     .card h3 {
-      margin: 0 0 8px 0;
-      font-size: 1.05rem;
-      line-height: 1.4;
+      margin: 0 0 6px 0;
+      font-size: 0.95rem;
+      line-height: 1.35;
+      color: #0f172a;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .card-footer {
+      margin-top: auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
     }
     .price {
       font-weight: 700;
       color: #16a34a;
-      font-size: 1.1rem;
-      margin-top: auto;
+      font-size: 0.98rem;
+    }
+    .sold-text {
+      color: #dc2626;
+      font-weight: 700;
+      font-size: 0.75rem;
+      background: #fee2e2;
+      padding: 2px 7px;
+      border-radius: 6px;
     }
     #loader {
       text-align: center;
       color: #64748b;
       font-weight: 500;
-      padding: 24px 0;
+      padding: 32px 0;
+    }
+
+    @media (min-width: 640px) {
+      h1 { font-size: 1.75rem; }
+      .container { padding: 0 20px; margin-top: 20px; }
+      .grid {
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 16px;
+      }
+      .card { padding: 14px; }
+      .card h3 { font-size: 1.05rem; }
+      .price { font-size: 1.1rem; }
+      .sold-text { font-size: 0.85rem; padding: 3px 8px; }
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(15, 23, 42, 0.92);
+      padding: 16px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal.open {
+      display: flex;
+    }
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      width: 40px;
+      height: 40px;
+      border: none;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      font-size: 24px;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-img {
+      max-width: 100%;
+      max-height: 78vh;
+      border-radius: 10px;
+      object-fit: contain;
+      background: #0f172a;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+    .modal-caption {
+      margin-top: 14px;
+      text-align: center;
+      color: #f8fafc;
+      max-width: 90%;
+    }
+    .modal-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .modal-title.sold-title {
+      color: #f87171;
+      text-decoration: line-through;
+    }
+    .modal-price {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #4ade80;
+    }
+    .modal-price.sold-price {
+      color: #94a3b8;
+      text-decoration: line-through;
+    }
+    .modal-sold {
+      display: inline-block;
+      margin-left: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: #dc2626;
+      padding: 2px 8px;
+      border-radius: 6px;
     }
   </style>
 </head>
 <body>
-  <h1>Katalog Barang Jualan</h1>
-  <input type="text" id="keyword" class="search-box" placeholder="Cari barang..." onkeyup="filterData()">
-  <div id="loader">Memuat daftar barang...</div>
-  <div id="catalog" class="grid"></div>
+  <div class="header">
+    <h1>Katalog Barang Gudang Preloved</h1>
+    <input type="text" id="keyword" class="search-box" placeholder="Cari barang..." oninput="filterData()">
+  </div>
+
+  <div class="container">
+    <div id="loader">Memuat daftar barang...</div>
+    <div id="catalog" class="grid"></div>
+  </div>
+
+  <div id="imgModal" class="modal" onclick="closeModal(event)">
+    <button class="modal-close" onclick="closeModal()" aria-label="Tutup">&times;</button>
+    <img id="modalImg" class="modal-img" src="" alt="" referrerpolicy="no-referrer">
+    <div class="modal-caption">
+      <div id="modalTitle" class="modal-title"></div>
+      <div>
+        <span id="modalPrice" class="modal-price"></span>
+        <span id="modalSold" class="modal-sold" style="display:none;">Terjual</span>
+      </div>
+    </div>
+  </div>
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbxycXre4wa18WkJpW7RZp6gvDPlTomWVDBRZ90KRMIrwCyT-Fp0ydX9fKuYIs2G2k581Q/exec";
     let allItems = [];
+    let displayedItems = [];
 
     fetch(API_URL)
       .then(res => {
@@ -122,25 +301,33 @@
     }
 
     function renderCards(items) {
+      displayedItems = items;
       const container = document.getElementById('catalog');
       if (items.length === 0) {
         container.innerHTML = '<p style="text-align:center; grid-column: 1/-1; color:#64748b;">Barang tidak ditemukan.</p>';
         return;
       }
 
-      container.innerHTML = items.map(item => {
+      container.innerHTML = items.map((item, idx) => {
         const nama = escapeHtml(item.nama);
         const harga = escapeHtml(item.hargaJual);
         const foto = item.foto ? escapeHtml(item.foto) : '';
+        const isSold = String(item.status || '').toLowerCase() === 'terjual';
 
         return `
-          <div class="card">
+          <div class="card ${isSold ? 'sold' : ''}">
             ${foto
-              ? `<img src="${foto}" alt="${nama}" referrerpolicy="no-referrer" loading="lazy" onerror="this.outerHTML='<div class=\\'no-img\\'>Foto belum tersedia</div>'">`
+              ? `<div class="img-wrap" onclick="openModal(${idx})">
+                   <img src="${foto}" alt="${nama}" referrerpolicy="no-referrer" loading="lazy" onerror="this.parentElement.outerHTML='<div class=\\'no-img\\'>Foto belum tersedia</div>'">
+                   <span class="zoom-hint">🔍</span>
+                 </div>`
               : `<div class="no-img">Foto belum tersedia</div>`
             }
             <h3>${nama}</h3>
-            <div class="price">${harga}</div>
+            <div class="card-footer">
+              <div class="price">${harga}</div>
+              ${isSold ? `<span class="sold-text">Terjual</span>` : ''}
+            </div>
           </div>
         `;
       }).join('');
@@ -153,6 +340,40 @@
       );
       renderCards(filtered);
     }
+
+    function openModal(idx) {
+      const item = displayedItems[idx];
+      if (!item || !item.foto) return;
+
+      const highResFoto = item.foto.replace('&sz=w600', '&sz=w1200');
+      const isSold = String(item.status || '').toLowerCase() === 'terjual';
+
+      document.getElementById('modalImg').src = highResFoto;
+      document.getElementById('modalImg').alt = item.nama || '';
+
+      const titleEl = document.getElementById('modalTitle');
+      titleEl.innerText = item.nama || '';
+      titleEl.classList.toggle('sold-title', isSold);
+
+      const priceEl = document.getElementById('modalPrice');
+      priceEl.innerText = item.hargaJual || '-';
+      priceEl.classList.toggle('sold-price', isSold);
+
+      document.getElementById('modalSold').style.display = isSold ? 'inline-block' : 'none';
+
+      document.getElementById('imgModal').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal(event) {
+      if (event && event.target.id !== 'imgModal') return;
+      document.getElementById('imgModal').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') closeModal();
+    });
   </script>
 </body>
 </html>
