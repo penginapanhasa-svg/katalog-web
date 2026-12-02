@@ -228,6 +228,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 6px;
+      margin-bottom: 8px;
     }
     .price {
       font-weight: 700;
@@ -242,6 +243,34 @@
       padding: 2px 7px;
       border-radius: 6px;
     }
+
+    /* Tombol WA per Barang */
+    .card-wa-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      padding: 8px 10px;
+      border: none;
+      border-radius: 8px;
+      background: #25d366;
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .card-wa-btn:hover {
+      background: #1ebe5d;
+    }
+    .card-wa-btn.disabled {
+      background: #e2e8f0;
+      color: #94a3b8;
+      cursor: not-allowed;
+    }
+
     #loader {
       text-align: center;
       color: #64748b;
@@ -270,8 +299,10 @@
       .card h3 { font-size: 1.05rem; }
       .price { font-size: 1.1rem; }
       .sold-text { font-size: 0.85rem; padding: 3px 8px; }
+      .card-wa-btn { font-size: 0.9rem; padding: 9px 12px; }
     }
 
+    /* Modal Perbesar Gambar */
     .modal {
       display: none;
       position: fixed;
@@ -305,7 +336,7 @@
     }
     .modal-img {
       max-width: 100%;
-      max-height: 78vh;
+      max-height: 70vh;
       border-radius: 10px;
       object-fit: contain;
       background: #0f172a;
@@ -344,6 +375,20 @@
       background: #dc2626;
       padding: 2px 8px;
       border-radius: 6px;
+    }
+    .modal-wa-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 12px;
+      padding: 9px 18px;
+      border-radius: 999px;
+      background: #25d366;
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 700;
     }
   </style>
 </head>
@@ -384,11 +429,15 @@
         <span id="modalPrice" class="modal-price"></span>
         <span id="modalSold" class="modal-sold" style="display:none;">Terjual</span>
       </div>
+      <a id="modalWaBtn" class="modal-wa-btn" href="#" target="_blank" rel="noopener" style="display:none;">
+        💬 Tanya Barang Ini via WA
+      </a>
     </div>
   </div>
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbxycXre4wa18WkJpW7RZp6gvDPlTomWVDBRZ90KRMIrwCyT-Fp0ydX9fKuYIs2G2k581Q/exec";
+    const WA_ADMIN = "6282251687375";
     let allItems = [];
     let displayedItems = [];
     let activeCategory = 'Semua';
@@ -401,6 +450,14 @@
       .then(data => {
         allItems = Array.isArray(data) ? data : [];
         document.getElementById('loader').style.display = 'none';
+
+        // Jika halaman dibuka dari link barang (?barang=...), otomatis tampilkan barang tersebut
+        const params = new URLSearchParams(window.location.search);
+        const barangParam = params.get('barang');
+        if (barangParam) {
+          document.getElementById('keyword').value = barangParam;
+        }
+
         filterData();
       })
       .catch(err => {
@@ -413,6 +470,21 @@
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
+    }
+
+    function getItemLink(item) {
+      const baseUrl = window.location.href.split('?')[0].split('#')[0];
+      return baseUrl + '?barang=' + encodeURIComponent(item.nama || '');
+    }
+
+    function getWaItemUrl(item) {
+      const linkBarang = getItemLink(item);
+      const pesan =
+        `Halo Admin, apakah barang ini masih tersedia?\n\n` +
+        `Nama Barang: ${item.nama || '-'}\n` +
+        `Harga: ${item.hargaJual || '-'}\n` +
+        `Link Barang: ${linkBarang}`;
+      return `https://wa.me/${WA_ADMIN}?text=${encodeURIComponent(pesan)}`;
     }
 
     function setCategory(category, btnEl) {
@@ -457,6 +529,7 @@
         const harga = escapeHtml(item.hargaJual);
         const foto = item.foto ? escapeHtml(item.foto) : '';
         const isSold = String(item.status || '').toLowerCase() === 'terjual';
+        const waUrl = getWaItemUrl(item);
 
         return `
           <div class="card ${isSold ? 'sold' : ''}">
@@ -472,6 +545,10 @@
               <div class="price">${harga}</div>
               ${isSold ? `<span class="sold-text">Terjual</span>` : ''}
             </div>
+            ${isSold
+              ? `<button class="card-wa-btn disabled" disabled>Sudah Terjual</button>`
+              : `<a class="card-wa-btn" href="${waUrl}" target="_blank" rel="noopener">💬 Tanya WA</a>`
+            }
           </div>
         `;
       }).join('');
@@ -496,6 +573,14 @@
       priceEl.classList.toggle('sold-price', isSold);
 
       document.getElementById('modalSold').style.display = isSold ? 'inline-block' : 'none';
+
+      const modalWaBtn = document.getElementById('modalWaBtn');
+      if (isSold) {
+        modalWaBtn.style.display = 'none';
+      } else {
+        modalWaBtn.href = getWaItemUrl(item);
+        modalWaBtn.style.display = 'inline-flex';
+      }
 
       document.getElementById('imgModal').classList.add('open');
       document.body.style.overflow = 'hidden';
