@@ -16,24 +16,75 @@
       background: #f8fafc;
       color: #1e293b;
     }
-    .header {
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      background: rgba(248, 250, 252, 0.95);
-      backdrop-filter: blur(8px);
+
+    /* Bagian Atas: Judul, Tombol WA & Info Rekening */
+    .top-banner {
+      background: #ffffff;
       padding: 16px 14px 12px;
+      text-align: center;
       border-bottom: 1px solid #e2e8f0;
     }
     h1 {
-      text-align: center;
       margin: 0 0 12px 0;
       font-size: 1.35rem;
       color: #0f172a;
     }
+    .info-bar {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .wa-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: #25d366;
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 9px 18px;
+      border-radius: 999px;
+      box-shadow: 0 2px 6px rgba(37, 211, 102, 0.28);
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+    .wa-btn:hover {
+      background: #1ebe5d;
+    }
+    .wa-btn:active {
+      transform: scale(0.98);
+    }
+    .rek-box {
+      background: #fefce8;
+      border: 1px solid #fde047;
+      color: #854d0e;
+      font-size: 0.84rem;
+      line-height: 1.4;
+      padding: 8px 12px;
+      border-radius: 10px;
+      width: 100%;
+    }
+    .rek-box strong {
+      color: #713f12;
+    }
+
+    /* Pencarian & Tab Kategori Menempel (Sticky) */
+    .sticky-controls {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(248, 250, 252, 0.96);
+      backdrop-filter: blur(8px);
+      padding: 12px 14px;
+      border-bottom: 1px solid #e2e8f0;
+    }
     .search-box {
       max-width: 480px;
-      margin: 0 auto;
+      margin: 0 auto 10px;
       display: block;
       width: 100%;
       padding: 11px 16px;
@@ -47,6 +98,42 @@
       border-color: #16a34a;
       box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.12);
     }
+
+    /* Tab Kategori */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar {
+      display: none;
+    }
+    .tab-btn {
+      flex: 0 0 auto;
+      padding: 8px 16px;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      background: #ffffff;
+      color: #475569;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover {
+      border-color: #16a34a;
+      color: #16a34a;
+    }
+    .tab-btn.active {
+      background: #16a34a;
+      border-color: #16a34a;
+      color: #ffffff;
+    }
+
     .container {
       max-width: 1100px;
       margin: 16px auto 0;
@@ -164,6 +251,16 @@
 
     @media (min-width: 640px) {
       h1 { font-size: 1.75rem; }
+      .info-bar {
+        flex-direction: row;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+      .rek-box {
+        width: auto;
+        font-size: 0.9rem;
+      }
+      .tabs { justify-content: center; }
       .container { padding: 0 20px; margin-top: 20px; }
       .grid {
         grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -251,9 +348,26 @@
   </style>
 </head>
 <body>
-  <div class="header">
+  <div class="top-banner">
     <h1>Katalog Barang Gudang Preloved</h1>
+    <div class="info-bar">
+      <a class="wa-btn" href="https://wa.me/6282251687375?text=Halo%20Admin%2C%20saya%20mau%20tanya%20barang%20di%20Katalog%20Gudang%20Preloved" target="_blank" rel="noopener">
+        💬 Hubungi WA Admin (0822-5168-7375)
+      </a>
+      <div class="rek-box">
+        💳 Rekening Bersama resmi hanya pada <strong>**** **** *** 534</strong> a.n. <strong>Novie Rahmawati</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="sticky-controls">
     <input type="text" id="keyword" class="search-box" placeholder="Cari barang..." oninput="filterData()">
+    <div class="tabs" id="categoryTabs">
+      <button class="tab-btn active" onclick="setCategory('Semua', this)">Semua Kategori</button>
+      <button class="tab-btn" onclick="setCategory('Stroller', this)">Stroller</button>
+      <button class="tab-btn" onclick="setCategory('Gendongan Bayi', this)">Gendongan Bayi</button>
+      <button class="tab-btn" onclick="setCategory('Lainnya', this)">Lainnya</button>
+    </div>
   </div>
 
   <div class="container">
@@ -277,6 +391,7 @@
     const API_URL = "https://script.google.com/macros/s/AKfycbxycXre4wa18WkJpW7RZp6gvDPlTomWVDBRZ90KRMIrwCyT-Fp0ydX9fKuYIs2G2k581Q/exec";
     let allItems = [];
     let displayedItems = [];
+    let activeCategory = 'Semua';
 
     fetch(API_URL)
       .then(res => {
@@ -286,7 +401,7 @@
       .then(data => {
         allItems = Array.isArray(data) ? data : [];
         document.getElementById('loader').style.display = 'none';
-        renderCards(allItems);
+        filterData();
       })
       .catch(err => {
         document.getElementById('loader').innerText = 'Gagal memuat data: ' + err.message;
@@ -298,6 +413,35 @@
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
+    }
+
+    function setCategory(category, btnEl) {
+      activeCategory = category;
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      filterData();
+    }
+
+    function filterData() {
+      const keyword = document.getElementById('keyword').value.toLowerCase();
+
+      const filtered = allItems.filter(item => {
+        const namaMatch = String(item.nama || '').toLowerCase().includes(keyword);
+        const jenis = String(item.jenis || '').trim().toLowerCase();
+
+        let categoryMatch = true;
+        if (activeCategory === 'Stroller') {
+          categoryMatch = jenis === 'stroller';
+        } else if (activeCategory === 'Gendongan Bayi') {
+          categoryMatch = jenis === 'gendongan bayi';
+        } else if (activeCategory === 'Lainnya') {
+          categoryMatch = jenis !== 'stroller' && jenis !== 'gendongan bayi';
+        }
+
+        return namaMatch && categoryMatch;
+      });
+
+      renderCards(filtered);
     }
 
     function renderCards(items) {
@@ -331,14 +475,6 @@
           </div>
         `;
       }).join('');
-    }
-
-    function filterData() {
-      const keyword = document.getElementById('keyword').value.toLowerCase();
-      const filtered = allItems.filter(item =>
-        String(item.nama || '').toLowerCase().includes(keyword)
-      );
-      renderCards(filtered);
     }
 
     function openModal(idx) {
