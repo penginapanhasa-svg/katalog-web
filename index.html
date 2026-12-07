@@ -162,10 +162,6 @@
       text-decoration: line-through;
       text-decoration-thickness: 2px;
     }
-    .card.sold .price {
-      color: #94a3b8;
-      text-decoration: line-through;
-    }
     .img-wrap {
       position: relative;
       width: 100%;
@@ -230,11 +226,6 @@
       gap: 6px;
       margin-bottom: 8px;
     }
-    .price {
-      font-weight: 700;
-      color: #16a34a;
-      font-size: 0.98rem;
-    }
     .sold-text {
       color: #dc2626;
       font-weight: 700;
@@ -297,7 +288,6 @@
       }
       .card { padding: 14px; }
       .card h3 { font-size: 1.05rem; }
-      .price { font-size: 1.1rem; }
       .sold-text { font-size: 0.85rem; padding: 3px 8px; }
       .card-wa-btn { font-size: 0.9rem; padding: 9px 12px; }
     }
@@ -355,15 +345,6 @@
     }
     .modal-title.sold-title {
       color: #f87171;
-      text-decoration: line-through;
-    }
-    .modal-price {
-      font-size: 1rem;
-      font-weight: 700;
-      color: #4ade80;
-    }
-    .modal-price.sold-price {
-      color: #94a3b8;
       text-decoration: line-through;
     }
     .modal-sold {
@@ -426,7 +407,6 @@
     <div class="modal-caption">
       <div id="modalTitle" class="modal-title"></div>
       <div>
-        <span id="modalPrice" class="modal-price"></span>
         <span id="modalSold" class="modal-sold" style="display:none;">Terjual</span>
       </div>
       <a id="modalWaBtn" class="modal-wa-btn" href="#" target="_blank" rel="noopener" style="display:none;">
@@ -482,7 +462,6 @@
       const pesan =
         `Halo Admin, apakah barang ini masih tersedia?\n\n` +
         `Nama Barang: ${item.nama || '-'}\n` +
-        `Harga: ${item.hargaJual || '-'}\n` +
         `Link Barang: ${linkBarang}`;
       return `https://wa.me/${WA_ADMIN}?text=${encodeURIComponent(pesan)}`;
     }
@@ -526,7 +505,6 @@
 
       container.innerHTML = items.map((item, idx) => {
         const nama = escapeHtml(item.nama);
-        const harga = escapeHtml(item.hargaJual);
         const foto = item.foto ? escapeHtml(item.foto) : '';
         const isSold = String(item.status || '').toLowerCase() === 'terjual';
         const waUrl = getWaItemUrl(item);
@@ -542,7 +520,6 @@
             }
             <h3>${nama}</h3>
             <div class="card-footer">
-              <div class="price">${harga}</div>
               ${isSold ? `<span class="sold-text">Terjual</span>` : ''}
             </div>
             ${isSold
@@ -567,10 +544,6 @@
       const titleEl = document.getElementById('modalTitle');
       titleEl.innerText = item.nama || '';
       titleEl.classList.toggle('sold-title', isSold);
-
-      const priceEl = document.getElementById('modalPrice');
-      priceEl.innerText = item.hargaJual || '-';
-      priceEl.classList.toggle('sold-price', isSold);
 
       document.getElementById('modalSold').style.display = isSold ? 'inline-block' : 'none';
 
