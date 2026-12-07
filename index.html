@@ -477,6 +477,7 @@
       const keyword = document.getElementById('keyword').value.toLowerCase();
 
       const filtered = allItems.filter(item => {
+        const isSold = String(item.status || '').trim().toLowerCase() === 'terjual';
         const namaMatch = String(item.nama || '').toLowerCase().includes(keyword);
         const jenis = String(item.jenis || '').trim().toLowerCase();
 
@@ -489,7 +490,7 @@
           categoryMatch = jenis !== 'stroller' && jenis !== 'gendongan bayi';
         }
 
-        return namaMatch && categoryMatch;
+        return !isSold && namaMatch && categoryMatch;
       });
 
       renderCards(filtered);
