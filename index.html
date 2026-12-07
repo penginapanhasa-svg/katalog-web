@@ -531,6 +531,8 @@
     <div class="tabs" id="categoryTabs">
       <button class="tab-btn active" onclick="setCategory('Semua', this)">Semua Kategori</button>
       <button class="tab-btn" onclick="setCategory('Stroller', this)">Stroller</button>
+      <button class="tab-btn" onclick="setCategory('Car Seat', this)">Car Seat</button>
+      <button class="tab-btn" onclick="setCategory('Bouncer', this)">Bouncer</button>
       <button class="tab-btn" onclick="setCategory('Gendongan Bayi', this)">Gendongan Bayi</button>
       <button class="tab-btn" onclick="setCategory('Lainnya', this)">Lainnya</button>
     </div>
@@ -624,16 +626,26 @@
 
       const filtered = allItems.filter(item => {
         const isSold = String(item.status || '').trim().toLowerCase() === 'terjual';
-        const namaMatch = String(item.nama || '').toLowerCase().includes(keyword);
+        const nama = String(item.nama || '').toLowerCase();
+        const namaMatch = nama.includes(keyword);
         const jenis = String(item.jenis || '').trim().toLowerCase();
+        const isCarSeat = jenis.replace(/\s+/g, '') === 'carseat';
+        const isBouncer = jenis.includes('bouncer') || nama.includes('bouncer');
 
         let categoryMatch = true;
         if (activeCategory === 'Stroller') {
           categoryMatch = jenis === 'stroller';
+        } else if (activeCategory === 'Car Seat') {
+          categoryMatch = isCarSeat;
+        } else if (activeCategory === 'Bouncer') {
+          categoryMatch = isBouncer;
         } else if (activeCategory === 'Gendongan Bayi') {
           categoryMatch = jenis === 'gendongan bayi';
         } else if (activeCategory === 'Lainnya') {
-          categoryMatch = jenis !== 'stroller' && jenis !== 'gendongan bayi';
+          categoryMatch = jenis !== 'stroller' &&
+            jenis !== 'gendongan bayi' &&
+            !isCarSeat &&
+            !isBouncer;
         }
 
         return !isSold && namaMatch && categoryMatch;
