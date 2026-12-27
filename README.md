@@ -42,7 +42,7 @@ Username dan password default tidak ditulis dalam bentuk teks biasa di halaman w
 
 ## Mengaktifkan Fitur AI Sugesti Barang & Harga (Gemini API)
 
-Saat admin memilih/memotret foto di form **Tambah Barang Baru** (`admin.html`), Apps Script dapat menganalisa foto secara otomatis menggunakan **Google Gemini API** untuk menampilkan sugesti nama barang, kategori, perkiraan harga preloved, dan penjelasan tepat di atas kolom **Harga Jual** (dengan tombol *Pakai Sugesti* — tidak menimpa input sebelum admin memilihnya).
+Saat admin memilih/memotret foto di form **Tambah Barang Baru** (`admin.html`), Apps Script dapat menganalisa foto secara otomatis menggunakan **Google Gemini API** untuk menampilkan sugesti nama barang, kategori, perkiraan harga preloved, perkiraan **harga baru di pasaran**, dan penjelasan tepat di atas kolom **Harga Jual** (dengan tombol *Pakai Sugesti* — tidak menimpa input sebelum admin memilihnya). Perkiraan **harga baru** juga dapat disimpan otomatis pada kolom **`Harga Baru`** di Google Sheets (dibuat otomatis di kolom paling kanan tanpa menggeser kolom lama) dan hanya tampil di dashboard admin & Google Sheets (tidak ditampilkan di katalog publik `index.html`).
 
 1. Buat API Key Gemini gratis di [Google AI Studio](https://aistudio.google.com/apikey).
 2. Di editor Google Apps Script, buka **Project Settings** (ikon gerigi di kiri) → **Script Properties** → **Add script property**.

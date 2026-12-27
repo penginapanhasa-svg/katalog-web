@@ -40,6 +40,7 @@ const HEADER_ALIASES = {
   nama: ['nama', 'namabarang', 'barang', 'produk', 'namaproduk', 'judul', 'item', 'namaitem'],
   jenis: ['jenis', 'jenisbarang', 'kategori', 'kategoribarang', 'category', 'tipe', 'tipebarang', 'type', 'jenisproduk', 'kategoriproduk'],
   hargaJual: ['hargajual', 'harga', 'price', 'hargabarang', 'hargapreloved', 'nominal'],
+  hargaBaru: ['hargabaru', 'hargabarupasaran', 'hargapasaran', 'hargapasaranbaru', 'hargaretail', 'hargatoko', 'harganew', 'newprice', 'retailprice', 'msrp'],
   foto: ['fotoutama', 'foto', 'gambar', 'image', 'linkfoto', 'urlfoto', 'fotobarang', 'fotoproduk', 'photo', 'linkgambar', 'urlgambar', 'gambarbarang', 'gambarproduk', 'uploadfoto', 'uploadfotobarang', 'fotodrive', 'linkdrive', 'lampiran', 'dokumentasi', 'media', 'fotolink', 'photourl', 'imageurl'],
   status: ['status', 'statusbarang', 'keteranganstatus', 'ketersediaan', 'stok', 'terjual'],
   informasi: ['informasi', 'informasibarang', 'infobarang', 'info', 'keterangan', 'keteranganbarang', 'deskripsi', 'deskripsibarang', 'detail', 'detailbarang', 'catatan', 'catatanbarang', 'kondisi', 'kondisibarang', 'spesifikasi', 'description', 'notes', 'note'],
@@ -47,7 +48,7 @@ const HEADER_ALIASES = {
   fotoHash: ['fotohash', 'hashfoto', 'imagehash', 'sidikjarifoto', 'hash']
 };
 
-const DEFAULT_HEADERS = ['Nama Barang', 'Jenis', 'Harga Jual', 'Foto', 'Status', 'Informasi Barang'];
+const DEFAULT_HEADERS = ['Nama Barang', 'Jenis', 'Harga Jual', 'Harga Baru', 'Foto', 'Status', 'Informasi Barang'];
 
 /**
  * HTTP GET: Mengembalikan array JSON seluruh barang dari Google Sheets.
@@ -226,6 +227,7 @@ function handleAdd_(payload) {
 
   const jenis = String(payload.jenis || 'Lainnya').trim() || 'Lainnya';
   const hargaJual = String(payload.hargaJual || '').trim();
+  const hargaBaru = String(payload.hargaBaru || '').trim();
   const status = normalizeStatus_(payload.status);
   const informasi = String(payload.informasi || '').trim();
   const fotoHash = String(payload.fotoHash || '').trim();
@@ -250,6 +252,10 @@ function handleAdd_(payload) {
       throw new Error('Kolom "Nama Barang" tidak ditemukan pada baris 1 Google Sheets.');
     }
 
+    if (hargaBaru) {
+      ensureHargaBaruColumn_(sheet, headers, map);
+    }
+
     if (informasi) {
       ensureInformasiColumn_(sheet, headers, map);
     }
@@ -263,6 +269,7 @@ function handleAdd_(payload) {
     rowValues[map.nama] = nama;
     if (map.jenis !== -1) rowValues[map.jenis] = jenis;
     if (map.hargaJual !== -1) rowValues[map.hargaJual] = hargaJual;
+    if (map.hargaBaru !== -1 && hargaBaru) rowValues[map.hargaBaru] = hargaBaru;
     if (map.foto !== -1) rowValues[map.foto] = fotoUrl;
     if (map.status !== -1) rowValues[map.status] = status;
     if (map.informasi !== -1 && informasi) rowValues[map.informasi] = informasi;
@@ -281,6 +288,7 @@ function handleAdd_(payload) {
         nama: nama,
         jenis: jenis,
         hargaJual: hargaJual,
+        hargaBaru: hargaBaru,
         foto: fotoUrl,
         status: status,
         informasi: informasi,
@@ -353,6 +361,8 @@ function handleUpdate_(payload) {
 
   const jenis = String(payload.jenis || 'Lainnya').trim() || 'Lainnya';
   const hargaJual = String(payload.hargaJual || '').trim();
+  const hasHargaBaruField = typeof payload.hargaBaru === 'string';
+  const hargaBaru = hasHargaBaruField ? payload.hargaBaru.trim() : '';
   const status = normalizeStatus_(payload.status);
   const hasInformasiField = typeof payload.informasi === 'string';
   const informasi = hasInformasiField ? payload.informasi.trim() : '';
@@ -400,6 +410,10 @@ function handleUpdate_(payload) {
       }
     }
 
+    if (hargaBaru) {
+      ensureHargaBaruColumn_(sheet, headers, map);
+    }
+
     if (informasi) {
       ensureInformasiColumn_(sheet, headers, map);
     }
@@ -412,6 +426,16 @@ function handleUpdate_(payload) {
     if (map.jenis !== -1) sheet.getRange(row, map.jenis + 1).setValue(jenis);
     if (map.hargaJual !== -1) sheet.getRange(row, map.hargaJual + 1).setValue(hargaJual);
     if (map.status !== -1) sheet.getRange(row, map.status + 1).setValue(status);
+
+    let finalHargaBaru = '';
+    if (map.hargaBaru !== -1) {
+      if (hasHargaBaruField) {
+        sheet.getRange(row, map.hargaBaru + 1).setValue(hargaBaru);
+        finalHargaBaru = hargaBaru;
+      } else {
+        finalHargaBaru = String(sheet.getRange(row, map.hargaBaru + 1).getValue() || '').trim();
+      }
+    }
 
     let finalInformasi = '';
     if (map.informasi !== -1) {
@@ -450,6 +474,7 @@ function handleUpdate_(payload) {
         nama: nama,
         jenis: jenis,
         hargaJual: hargaJual,
+        hargaBaru: finalHargaBaru,
         foto: finalFoto,
         status: status,
         informasi: finalInformasi,
@@ -541,7 +566,8 @@ function handleAnalyzePhoto_(payload) {
     '2. "jenis": Pilih SATU kategori paling tepat dari: "Stroller", "Car Seat", "Bouncer", "Gendongan Bayi", atau "Lainnya".\n' +
     '3. "hargaSaran": Satu nominal rekomendasi harga jual preloved di Indonesia dengan format contoh "Rp 450.000".\n' +
     '4. "hargaRentang": Kisaran harga pasar preloved wajar di Indonesia dengan format contoh "Rp 350.000 - Rp 550.000".\n' +
-    '5. "penjelasan": Tulis 2-3 kalimat singkat bahasa Indonesia yang menjelaskan barang apa yang teridentifikasi, kondisi visual yang terlihat dari foto, dan alasan perkiraan rentang harganya.';
+    '5. "hargaBaru": Perkiraan harga baru (brand new / retail) barang tersebut di pasaran Indonesia saat ini dengan format contoh "Rp 1.200.000 - Rp 1.500.000" atau "Rp 1.350.000".\n' +
+    '6. "penjelasan": Tulis 2-3 kalimat singkat bahasa Indonesia yang menjelaskan barang apa yang teridentifikasi, kondisi visual yang terlihat dari foto, serta alasan perkiraan harga preloved dibandingkan harga barunya.';
 
   if (informasiTambahan) {
     prompt +=
@@ -578,9 +604,10 @@ function handleAnalyzePhoto_(payload) {
           jenis: { type: 'STRING', enum: allowedCategories },
           hargaSaran: { type: 'STRING' },
           hargaRentang: { type: 'STRING' },
+          hargaBaru: { type: 'STRING' },
           penjelasan: { type: 'STRING' }
         },
-        required: ['nama', 'jenis', 'hargaSaran', 'hargaRentang', 'penjelasan']
+        required: ['nama', 'jenis', 'hargaSaran', 'hargaRentang', 'hargaBaru', 'penjelasan']
       }
     }
   };
@@ -655,6 +682,7 @@ function handleAnalyzePhoto_(payload) {
       jenis: normalizedJenis,
       hargaSaran: String(suggestionRaw.hargaSaran || '').trim(),
       hargaRentang: String(suggestionRaw.hargaRentang || '').trim(),
+      hargaBaru: String(suggestionRaw.hargaBaru || '').trim(),
       penjelasan: String(suggestionRaw.penjelasan || '').trim()
     }
   });
@@ -1110,12 +1138,14 @@ function getAllSheetItems_() {
     }
 
     const hargaFormatted = cellToString_(displayRow, map.hargaJual) || cellToString_(rowData, map.hargaJual);
+    const hargaBaruFormatted = cellToString_(displayRow, map.hargaBaru) || cellToString_(rowData, map.hargaBaru);
 
     items.push({
       row: i + 1,
       nama: nama,
       jenis: cellToString_(rowData, map.jenis),
       hargaJual: hargaFormatted,
+      hargaBaru: hargaBaruFormatted,
       foto: foto,
       status: normalizeStatus_(cellToString_(rowData, map.status)),
       informasi: cellToString_(rowData, map.informasi),
@@ -1295,6 +1325,14 @@ function ensureInformasiColumn_(sheet, headers, map) {
   map.informasi = newColIdx;
 }
 
+function ensureHargaBaruColumn_(sheet, headers, map) {
+  if (map.hargaBaru !== -1) return;
+  const newColIdx = headers.length;
+  sheet.getRange(1, newColIdx + 1).setValue('Harga Baru');
+  headers.push('Harga Baru');
+  map.hargaBaru = newColIdx;
+}
+
 function buildHeaderMap_(headers, sampleRows) {
   const normalized = headers.map(function (h) {
     return String(h || '')
@@ -1308,6 +1346,7 @@ function buildHeaderMap_(headers, sampleRows) {
     nama: -1,
     jenis: -1,
     hargaJual: -1,
+    hargaBaru: -1,
     foto: -1,
     status: -1,
     informasi: -1,
@@ -1360,8 +1399,33 @@ function buildHeaderMap_(headers, sampleRows) {
     for (let i = 0; i < normalized.length; i++) {
       if (usedCols[i]) continue;
       const h = normalized[i];
-      if (h.indexOf('hargajual') !== -1 || (h.indexOf('harga') !== -1 && h.indexOf('beli') === -1 && h.indexOf('modal') === -1)) {
+      if (
+        h.indexOf('hargajual') !== -1 ||
+        (h.indexOf('harga') !== -1 &&
+          h.indexOf('beli') === -1 &&
+          h.indexOf('modal') === -1 &&
+          h.indexOf('baru') === -1 &&
+          h.indexOf('pasaran') === -1 &&
+          h.indexOf('retail') === -1)
+      ) {
         claim_('hargaJual', i);
+        break;
+      }
+    }
+  }
+
+  if (map.hargaBaru === -1) {
+    for (let i = 0; i < normalized.length; i++) {
+      if (usedCols[i]) continue;
+      const h = normalized[i];
+      if (
+        h.indexOf('hargabaru') !== -1 ||
+        h.indexOf('hargapasaran') !== -1 ||
+        h.indexOf('hargaretail') !== -1 ||
+        (h.indexOf('harga') !== -1 &&
+          (h.indexOf('baru') !== -1 || h.indexOf('pasaran') !== -1 || h.indexOf('retail') !== -1))
+      ) {
+        claim_('hargaBaru', i);
         break;
       }
     }

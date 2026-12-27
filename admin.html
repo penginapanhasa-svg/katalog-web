@@ -899,6 +899,10 @@
       background: #fef3c7;
       color: #92400e;
     }
+    .badge-harga-baru {
+      background: #e0f2fe;
+      color: #0369a1;
+    }
     .badge-avail {
       background: #dcfce7;
       color: #166534;
@@ -1242,6 +1246,14 @@
                     </div>
                     <button type="button" id="applyPriceAiBtn" class="btn btn-soft btn-sm">Pakai Harga</button>
                   </div>
+                  <div class="ai-item-card">
+                    <div class="ai-item-text">
+                      <div class="ai-item-label">Perkiraan Harga Baru di Pasaran</div>
+                      <div id="aiSuggestedHargaBaru" class="ai-item-value">-</div>
+                      <div class="ai-item-sub">Estimasi harga baru / retail di pasaran Indonesia</div>
+                    </div>
+                    <button type="button" id="applyNewPriceAiBtn" class="btn btn-soft btn-sm">Pakai Harga Baru</button>
+                  </div>
                 </div>
                 <div id="aiExplanation" class="ai-explanation"></div>
                 <div class="ai-disclaimer">Estimasi AI hanya sebagai referensi, silakan sesuaikan dengan kondisi barang sebenarnya.</div>
@@ -1252,7 +1264,11 @@
               <label for="addHarga">Harga Jual (opsional)</label>
               <input type="text" id="addHarga" class="input" placeholder="contoh: Rp 350.000">
             </div>
-            <div class="field status-auto-wrap">
+            <div class="field">
+              <label for="addHargaBaru">Harga Baru di Pasaran (opsional)</label>
+              <input type="text" id="addHargaBaru" class="input" placeholder="contoh: Rp 1.200.000 - Rp 1.500.000">
+            </div>
+            <div class="field field-full status-auto-wrap">
               <label>Status Barang</label>
               <span class="status-auto-pill">✓ Otomatis Tersedia</span>
             </div>
@@ -1353,6 +1369,10 @@
         <div class="field">
           <label for="editHarga">Harga Jual (opsional)</label>
           <input type="text" id="editHarga" class="input" placeholder="contoh: Rp 350.000">
+        </div>
+        <div class="field">
+          <label for="editHargaBaru">Harga Baru di Pasaran (opsional)</label>
+          <input type="text" id="editHargaBaru" class="input" placeholder="contoh: Rp 1.200.000 - Rp 1.500.000">
         </div>
         <div class="field">
           <label for="editInformasi">Informasi / Keterangan Barang (opsional)</label>
@@ -1912,6 +1932,7 @@
         const nama = escapeHtml(item.nama || "-");
         const jenis = escapeHtml(item.jenis || "Lainnya");
         const harga = String(item.hargaJual || "").trim();
+        const hargaBaru = String(item.hargaBaru || "").trim();
         const info = String(item.informasi || "").trim();
         const foto = item.foto ? escapeHtml(item.foto) : "";
         const hasRow = Boolean(item.row);
@@ -1928,6 +1949,7 @@
                 '<div class="item-badges">' +
                   '<span class="badge badge-jenis">' + jenis + "</span>" +
                   (harga ? '<span class="badge badge-harga">' + escapeHtml(harga) + "</span>" : "") +
+                  (hargaBaru ? '<span class="badge badge-harga-baru">Baru: ' + escapeHtml(hargaBaru) + "</span>" : "") +
                   '<span class="badge ' + (isSold ? "badge-sold" : "badge-avail") + '">' + (isSold ? "Terjual" : "Tersedia") + "</span>" +
                 "</div>" +
                 (info ? '<p class="item-desc">' + escapeHtml(info) + "</p>" : "") +
@@ -1962,6 +1984,7 @@
       document.getElementById("editOriginalNama").value = item.nama || "";
       document.getElementById("editNama").value = item.nama || "";
       document.getElementById("editHarga").value = item.hargaJual || "";
+      document.getElementById("editHargaBaru").value = item.hargaBaru || "";
       document.getElementById("editInformasi").value = item.informasi || "";
       document.getElementById("editFotoUrl").value = item.foto || "";
       document.getElementById("editFotoFile").value = "";
@@ -2022,6 +2045,7 @@
       document.getElementById("aiSuggestedRange").textContent = suggestion.hargaRentang
         ? "Rentang pasar preloved: " + suggestion.hargaRentang
         : "";
+      document.getElementById("aiSuggestedHargaBaru").textContent = suggestion.hargaBaru || "-";
       document.getElementById("aiExplanation").textContent =
         suggestion.penjelasan || "Tidak ada penjelasan tambahan dari AI.";
     }
@@ -2234,6 +2258,9 @@
       if (lastAiSuggestion.hargaSaran) {
         document.getElementById("addHarga").value = lastAiSuggestion.hargaSaran;
       }
+      if (lastAiSuggestion.hargaBaru) {
+        document.getElementById("addHargaBaru").value = lastAiSuggestion.hargaBaru;
+      }
       showToast("Sugesti AI diterapkan ke form.", "success");
     });
 
@@ -2254,6 +2281,14 @@
         document.getElementById("addHarga").value = lastAiSuggestion.hargaSaran;
       }
       showToast("Harga dari sugesti AI diterapkan.", "success");
+    });
+
+    document.getElementById("applyNewPriceAiBtn").addEventListener("click", function () {
+      if (!lastAiSuggestion) return;
+      if (lastAiSuggestion.hargaBaru) {
+        document.getElementById("addHargaBaru").value = lastAiSuggestion.hargaBaru;
+      }
+      showToast("Perkiraan harga baru diterapkan.", "success");
     });
 
     document.getElementById("clearAddFotoBtn").addEventListener("click", resetAddPhoto);
@@ -2285,6 +2320,7 @@
           nama: document.getElementById("addNama").value.trim(),
           jenis: document.getElementById("addJenis").value,
           hargaJual: document.getElementById("addHarga").value.trim(),
+          hargaBaru: document.getElementById("addHargaBaru").value.trim(),
           informasi: document.getElementById("addInformasi").value.trim(),
           status: "Tersedia",
           fotoUrl: document.getElementById("addFotoUrl").value.trim(),
@@ -2652,6 +2688,7 @@
           nama: document.getElementById("editNama").value.trim(),
           jenis: document.getElementById("editJenis").value,
           hargaJual: document.getElementById("editHarga").value.trim(),
+          hargaBaru: document.getElementById("editHargaBaru").value.trim(),
           informasi: document.getElementById("editInformasi").value.trim(),
           status: document.getElementById("editStatus").value,
           fotoUrl: document.getElementById("editFotoUrl").value.trim()
