@@ -5,7 +5,7 @@ Web katalog barang preloved berbasis HTML/CSS/JS statis yang terhubung ke **Goog
 ## Struktur File
 
 - `index.html` — Halaman katalog publik (pencarian, filter kategori, modal zoom foto, tombol Tanya WA).
-- `admin.html` — Halaman login & dashboard admin (tambah barang + upload foto ke Google Drive, ubah status Tersedia/Terjual, edit, dan hapus barang).
+- `admin.html` — Halaman login & dashboard admin (tambah barang otomatis berstatus `Tersedia`, sugesti nama/kategori/harga AI dari foto, upload foto ke Google Drive, ubah status Tersedia/Terjual, edit, dan hapus barang).
 - `apps-script/Code.gs` — Kode backend Google Apps Script (`doGet` & `doPost`) untuk Google Sheets dan Google Drive.
 - `logo_gudang_preloved.png` — Logo toko.
 
@@ -39,3 +39,25 @@ Username dan password default tidak ditulis dalam bentuk teks biasa di halaman w
 4. Klik **Save script properties**.
 
 > **Catatan keamanan:** Karena repository katalog dapat bersifat publik, disarankan segera mengganti password default melalui **Script Properties** di atas setelah selesai melakukan deploy.
+
+## Mengaktifkan Fitur AI Sugesti Barang & Harga (Gemini API)
+
+Saat admin memilih/memotret foto di form **Tambah Barang Baru** (`admin.html`), Apps Script dapat menganalisa foto secara otomatis menggunakan **Google Gemini API** untuk menampilkan sugesti nama barang, kategori, perkiraan harga preloved, dan penjelasan tepat di atas kolom **Harga Jual** (dengan tombol *Pakai Sugesti* — tidak menimpa input sebelum admin memilihnya).
+
+1. Buat API Key Gemini gratis di [Google AI Studio](https://aistudio.google.com/apikey).
+2. Di editor Google Apps Script, buka **Project Settings** (ikon gerigi di kiri) → **Script Properties** → **Add script property**.
+3. Tambahkan properti berikut:
+   - `GEMINI_API_KEY` — API Key Gemini Anda.
+   - `GEMINI_MODEL` *(opsional)* — model Gemini yang digunakan (default: `gemini-2.5-flash`).
+4. Klik **Save script properties**. Fitur sugesti AI langsung aktif saat admin memilih foto di `admin.html` (pastikan `apps-script/Code.gs` terbaru sudah di-deploy sebagai *New version*).
+
+## Deteksi Foto Mirip / Duplikat
+
+Untuk mencegah barang yang sama terinput 2 kali, tersedia dua lapis pemeriksaan:
+
+1. **Otomatis saat menambah barang baru**: begitu admin memilih foto atau menempelkan link foto di `admin.html`, sistem langsung mengecek kemiripan menggunakan:
+   - Sidik jari visual gambar (*perceptual hash* / `dHash` + warna rata-rata 3×3) yang otomatis disimpan pada kolom **`Foto Hash`** di Google Sheets (dibuat otomatis di kolom paling kanan saat barang baru ditambah tanpa menggeser kolom lama).
+   - Perbandingan file identik (URL/ID Google Drive & byte-hash gambar) di server Apps Script.
+   - Perbandingan visual terhadap hingga 15 foto barang katalog menggunakan **Gemini API** (jika `GEMINI_API_KEY` sudah diisi).
+   - Jika ditemukan foto mirip, muncul kartu peringatan berisi thumbnail, persentase kemiripan, alasan, tombol **Lihat di Daftar**, serta konfirmasi sebelum menyimpan.
+2. **Pemindaian massal katalog**: klik tombol **🔍 Cek Foto Mirip** pada bagian **Daftar Barang Katalog** untuk mencari pasangan foto mirip/duplikat di seluruh katalog dan langsung melakukan **Edit** atau **Hapus** dari tampilan berdampingan.

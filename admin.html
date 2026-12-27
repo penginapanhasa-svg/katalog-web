@@ -345,6 +345,315 @@
       font-size: 0.78rem;
       color: #8b627e;
     }
+    .foto-preview-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .status-auto-wrap {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+    .status-auto-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      width: fit-content;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: #dcfce7;
+      border: 1px solid #bbf7d0;
+      color: #166534;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    /* Kotak Sugesti AI */
+    .ai-box {
+      padding: 14px;
+      border-radius: 16px;
+      border: 1px solid #e9d5ff;
+      background: linear-gradient(145deg, #fff9fc 0%, #f5f3ff 100%);
+      box-shadow: 0 4px 14px rgba(167, 139, 250, 0.12);
+    }
+    .ai-box.error {
+      border-color: #fecaca;
+      background: #fff5f5;
+      box-shadow: none;
+    }
+    .ai-loading {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #6b21a8;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .ai-spinner {
+      width: 18px;
+      height: 18px;
+      flex: 0 0 18px;
+      border: 2.5px solid #e9d5ff;
+      border-top-color: #a78bfa;
+      border-radius: 50%;
+      animation: ai-spin 0.8s linear infinite;
+    }
+    @keyframes ai-spin {
+      to { transform: rotate(360deg); }
+    }
+    .ai-error {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: #b91c1c;
+      font-size: 0.84rem;
+      line-height: 1.45;
+    }
+    .ai-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .ai-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #5b3b58;
+    }
+    .ai-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .ai-item-card {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid #f1dce9;
+    }
+    .ai-item-text {
+      min-width: 0;
+      flex: 1;
+    }
+    .ai-item-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: #8b627e;
+      margin-bottom: 2px;
+    }
+    .ai-item-value {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: #43364a;
+      word-break: break-word;
+    }
+    .ai-item-sub {
+      margin-top: 2px;
+      font-size: 0.8rem;
+      color: #705b6d;
+    }
+    .ai-explanation {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.78);
+      border-left: 3px solid #a78bfa;
+      font-size: 0.84rem;
+      line-height: 1.5;
+      color: #513e52;
+    }
+    .ai-disclaimer {
+      margin-top: 6px;
+      font-size: 0.76rem;
+      color: #8b627e;
+    }
+
+    /* Deteksi Foto Mirip / Duplikat */
+    .dup-box {
+      padding: 12px 14px;
+      border-radius: 16px;
+      border: 1px solid #e6d4e2;
+      background: #fff9fc;
+      font-size: 0.85rem;
+      line-height: 1.45;
+    }
+    .dup-box.checking {
+      border-color: #cbd5e1;
+      background: #f8fafc;
+      color: #475569;
+    }
+    .dup-box.clean {
+      border-color: #bbf7d0;
+      background: #f0fdf4;
+      color: #166534;
+    }
+    .dup-box.warn {
+      border-color: #fcd34d;
+      background: #fffbeb;
+      color: #92400e;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.14);
+    }
+    .dup-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 700;
+    }
+    .dup-list {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .dup-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 1px solid #fde68a;
+    }
+    .dup-thumb {
+      width: 52px;
+      height: 52px;
+      flex: 0 0 52px;
+      border-radius: 9px;
+      object-fit: cover;
+      background: #f1f5f9;
+      border: 1px solid #f1dce9;
+    }
+    .dup-info {
+      flex: 1;
+      min-width: 140px;
+    }
+    .dup-name {
+      font-weight: 700;
+      color: #43364a;
+      font-size: 0.88rem;
+      margin-bottom: 2px;
+    }
+    .dup-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      margin-bottom: 2px;
+    }
+    .dup-badge {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .dup-badge.high {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+    .dup-reason {
+      font-size: 0.78rem;
+      color: #705b6d;
+    }
+    .panel-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .panel-header-row h2 {
+      margin: 0;
+    }
+    .dup-scan-panel {
+      margin-bottom: 16px;
+      padding: 14px;
+      border-radius: 16px;
+      border: 1px solid #fcd34d;
+      background: #fffbeb;
+    }
+    .dup-scan-panel.clean {
+      border-color: #bbf7d0;
+      background: #f0fdf4;
+    }
+    .dup-scan-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-weight: 700;
+      color: #5b3b58;
+      font-size: 0.92rem;
+    }
+    .dup-pair-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .dup-pair-card {
+      padding: 12px;
+      border-radius: 14px;
+      background: #ffffff;
+      border: 1px solid #fde68a;
+    }
+    .dup-pair-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 0.8rem;
+      color: #705b6d;
+    }
+    .dup-pair-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .dup-side {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      padding: 8px;
+      border-radius: 12px;
+      background: #fff9fc;
+      border: 1px solid #f1dce9;
+    }
+    .dup-side-body {
+      flex: 1;
+      min-width: 0;
+    }
+    .dup-side-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    @media (min-width: 640px) {
+      .dup-pair-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
 
     /* Statistik & Filter */
     .stats-bar {
@@ -654,6 +963,26 @@
         <h2>+ Tambah Barang Baru</h2>
         <form id="addForm">
           <div class="form-grid">
+            <div class="field field-full">
+              <label for="addFotoFile">Foto Barang (Upload / Foto dari HP)</label>
+              <div class="foto-picker">
+                <input type="file" id="addFotoFile" class="input" accept="image/*">
+                <div id="addFotoPreviewWrap" class="foto-preview-wrap hidden">
+                  <img id="addFotoPreview" class="foto-preview" src="" alt="Preview foto">
+                  <div id="addFotoInfo" class="foto-meta"></div>
+                  <div class="foto-preview-actions">
+                    <button type="button" id="reanalyzeFotoBtn" class="btn btn-soft btn-sm">✨ Analisa Ulang</button>
+                    <button type="button" id="clearAddFotoBtn" class="btn btn-soft btn-sm">Hapus Foto</button>
+                  </div>
+                </div>
+                <input type="url" id="addFotoUrl" class="input" placeholder="Atau tempel link foto (opsional)">
+                <div class="helper-text">Setelah foto dipilih, AI otomatis memberi sugesti nama, kategori &amp; perkiraan harga serta mengecek foto mirip agar tidak terinput 2 kali. Foto dikompres (maks 1200px) sebelum diunggah.</div>
+              </div>
+            </div>
+
+            <!-- Peringatan Cek Foto Mirip / Duplikat -->
+            <div id="duplicateWarningBox" class="field field-full dup-box hidden" aria-live="polite"></div>
+
             <div class="field">
               <label for="addNama">Nama Barang *</label>
               <input type="text" id="addNama" class="input" placeholder="contoh: Stroller Joie Tourist" required>
@@ -668,29 +997,54 @@
                 <option value="Lainnya">Lainnya</option>
               </select>
             </div>
+
+            <!-- Kotak Sugesti & Penjelasan AI (tepat di atas kolom Harga Jual) -->
+            <div id="aiSuggestionBox" class="field field-full ai-box hidden" aria-live="polite">
+              <div id="aiLoadingState" class="ai-loading hidden">
+                <span class="ai-spinner" aria-hidden="true"></span>
+                <span>✨ AI sedang menganalisa foto barang &amp; memperkirakan harga...</span>
+              </div>
+
+              <div id="aiErrorState" class="ai-error hidden">
+                <span id="aiErrorText"></span>
+                <button type="button" id="retryAiBtn" class="btn btn-soft btn-sm">Coba Lagi</button>
+              </div>
+
+              <div id="aiResultState" class="hidden">
+                <div class="ai-header">
+                  <span class="ai-title">✨ Sugesti AI dari Foto</span>
+                  <button type="button" id="applyAllAiBtn" class="btn btn-primary btn-sm">Pakai Semua Sugesti</button>
+                </div>
+                <div class="ai-grid">
+                  <div class="ai-item-card">
+                    <div class="ai-item-text">
+                      <div class="ai-item-label">Identifikasi Barang &amp; Kategori</div>
+                      <div id="aiSuggestedNama" class="ai-item-value">-</div>
+                      <div class="ai-item-sub">Kategori: <strong id="aiSuggestedJenis">-</strong></div>
+                    </div>
+                    <button type="button" id="applyNameCatAiBtn" class="btn btn-soft btn-sm">Pakai Nama &amp; Kategori</button>
+                  </div>
+                  <div class="ai-item-card">
+                    <div class="ai-item-text">
+                      <div class="ai-item-label">Perkiraan Harga Preloved</div>
+                      <div id="aiSuggestedHarga" class="ai-item-value">-</div>
+                      <div id="aiSuggestedRange" class="ai-item-sub"></div>
+                    </div>
+                    <button type="button" id="applyPriceAiBtn" class="btn btn-soft btn-sm">Pakai Harga</button>
+                  </div>
+                </div>
+                <div id="aiExplanation" class="ai-explanation"></div>
+                <div class="ai-disclaimer">Estimasi AI hanya sebagai referensi, silakan sesuaikan dengan kondisi barang sebenarnya.</div>
+              </div>
+            </div>
+
             <div class="field">
               <label for="addHarga">Harga Jual (opsional)</label>
               <input type="text" id="addHarga" class="input" placeholder="contoh: Rp 350.000">
             </div>
-            <div class="field">
-              <label for="addStatus">Status</label>
-              <select id="addStatus" class="select">
-                <option value="Tersedia">Tersedia</option>
-                <option value="Terjual">Terjual</option>
-              </select>
-            </div>
-            <div class="field field-full">
-              <label for="addFotoFile">Foto Barang (Upload dari HP/Komputer)</label>
-              <div class="foto-picker">
-                <input type="file" id="addFotoFile" class="input" accept="image/*">
-                <div id="addFotoPreviewWrap" class="foto-preview-wrap hidden">
-                  <img id="addFotoPreview" class="foto-preview" src="" alt="Preview foto">
-                  <div id="addFotoInfo" class="foto-meta"></div>
-                  <button type="button" id="clearAddFotoBtn" class="btn btn-soft btn-sm">Hapus Foto</button>
-                </div>
-                <input type="url" id="addFotoUrl" class="input" placeholder="Atau tempel link foto (opsional)">
-                <div class="helper-text">Foto otomatis dikompres (maks 1200px) sebelum diunggah ke Google Drive.</div>
-              </div>
+            <div class="field status-auto-wrap">
+              <label>Status Barang</label>
+              <span class="status-auto-pill">✓ Otomatis Tersedia</span>
             </div>
           </div>
           <button type="submit" id="addSubmitBtn" class="btn btn-primary">+ Tambah Barang</button>
@@ -699,7 +1053,12 @@
 
       <!-- Daftar Barang -->
       <section class="panel">
-        <h2>Daftar Barang Katalog</h2>
+        <div class="panel-header-row">
+          <h2>Daftar Barang Katalog</h2>
+          <button type="button" id="scanDuplicatesBtn" class="btn btn-warning btn-sm">🔍 Cek Foto Mirip</button>
+        </div>
+
+        <div id="duplicateScanPanel" class="dup-scan-panel hidden" aria-live="polite"></div>
 
         <div class="stats-bar">
           <div class="stat-box">
@@ -807,6 +1166,10 @@
     let statusFilter = "Semua";
     let addCompressedPhoto = null;
     let editCompressedPhoto = null;
+    let lastAiSuggestion = null;
+    let aiRequestSeq = 0;
+    let currentSimilarMatches = [];
+    let dupCheckSeq = 0;
     let toastTimer = null;
 
     function escapeHtml(text) {
@@ -945,6 +1308,7 @@
             const base64 = dataUrl.split(",")[1] || "";
             const approxBytes = Math.round((base64.length * 3) / 4);
             const sizeKB = Math.max(1, Math.round(approxBytes / 1024));
+            const fotoHash = computeImageSignature(img);
 
             resolve({
               dataUrl: dataUrl,
@@ -953,13 +1317,293 @@
               filename: (file.name || "foto.jpg").replace(/\.[^.]+$/, "") + ".jpg",
               width: width,
               height: height,
-              sizeKB: sizeKB
+              sizeKB: sizeKB,
+              fotoHash: fotoHash
             });
           };
           img.src = reader.result;
         };
         reader.readAsDataURL(file);
       });
+    }
+
+    function computeImageSignature(img) {
+      try {
+        // dHash 64-bit dari grid 9x8 grayscale
+        const c1 = document.createElement("canvas");
+        c1.width = 9;
+        c1.height = 8;
+        const ctx1 = c1.getContext("2d");
+        ctx1.fillStyle = "#ffffff";
+        ctx1.fillRect(0, 0, 9, 8);
+        ctx1.drawImage(img, 0, 0, 9, 8);
+        const d1 = ctx1.getImageData(0, 0, 9, 8).data;
+
+        const gray = [];
+        for (let i = 0; i < 9 * 8; i++) {
+          const p = i * 4;
+          gray.push(0.299 * d1[p] + 0.587 * d1[p + 1] + 0.114 * d1[p + 2]);
+        }
+
+        let bits = "";
+        for (let y = 0; y < 8; y++) {
+          for (let x = 0; x < 8; x++) {
+            bits += gray[y * 9 + x] > gray[y * 9 + x + 1] ? "1" : "0";
+          }
+        }
+        let dhashHex = "";
+        for (let i = 0; i < 64; i += 4) {
+          dhashHex += parseInt(bits.substr(i, 4), 2).toString(16);
+        }
+
+        // Signature warna rata-rata RGB pada grid 3x3 (27 byte = 54 hex)
+        const c2 = document.createElement("canvas");
+        c2.width = 3;
+        c2.height = 3;
+        const ctx2 = c2.getContext("2d");
+        ctx2.fillStyle = "#ffffff";
+        ctx2.fillRect(0, 0, 3, 3);
+        ctx2.drawImage(img, 0, 0, 3, 3);
+        const d2 = ctx2.getImageData(0, 0, 3, 3).data;
+
+        let colorHex = "";
+        for (let i = 0; i < 9; i++) {
+          const p = i * 4;
+          colorHex +=
+            d2[p].toString(16).padStart(2, "0") +
+            d2[p + 1].toString(16).padStart(2, "0") +
+            d2[p + 2].toString(16).padStart(2, "0");
+        }
+
+        return "v1:" + dhashHex + ":" + colorHex;
+      } catch (e) {
+        return "";
+      }
+    }
+
+    function compareImageSignatures(sigA, sigB) {
+      const a = String(sigA || "").trim().split(":");
+      const b = String(sigB || "").trim().split(":");
+      if (a.length < 2 || b.length < 2 || a[0] !== "v1" || b[0] !== "v1") return null;
+      if (a[1].length !== 16 || b[1].length !== 16) return null;
+
+      let hamming = 0;
+      for (let i = 0; i < 16; i++) {
+        let diff = parseInt(a[1][i], 16) ^ parseInt(b[1][i], 16);
+        if (isNaN(diff)) return null;
+        while (diff > 0) {
+          hamming += diff & 1;
+          diff >>= 1;
+        }
+      }
+
+      const dhashSim = (1 - hamming / 64) * 100;
+      if (a.length >= 3 && b.length >= 3 && a[2].length === 54 && b[2].length === 54) {
+        let totalDiff = 0;
+        const channels = 27;
+        for (let i = 0; i < channels; i++) {
+          const ca = parseInt(a[2].substr(i * 2, 2), 16);
+          const cb = parseInt(b[2].substr(i * 2, 2), 16);
+          if (isNaN(ca) || isNaN(cb)) {
+            return { similarity: Math.round(dhashSim), hamming: hamming };
+          }
+          totalDiff += Math.abs(ca - cb);
+        }
+        const colorSim = (1 - totalDiff / (channels * 255)) * 100;
+        return { similarity: Math.round(dhashSim * 0.7 + colorSim * 0.3), hamming: hamming };
+      }
+
+      return { similarity: Math.round(dhashSim), hamming: hamming };
+    }
+
+    function extractDriveFileId(url) {
+      const s = String(url || "").trim();
+      if (!s) return "";
+      const m1 = s.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/i);
+      if (m1) return m1[1];
+      const m2 = s.match(/drive\.google\.com\/(?:open|uc|thumbnail)\?(?:[^#]*&)?id=([a-zA-Z0-9_-]+)/i);
+      if (m2) return m2[1];
+      return "";
+    }
+
+    function findLocalSimilarItems(fotoHash, fotoUrl) {
+      const matches = [];
+      const targetId = extractDriveFileId(fotoUrl);
+      const targetUrl = String(fotoUrl || "").trim();
+
+      allItems.forEach(function (item) {
+        const itemId = extractDriveFileId(item.foto);
+        const itemUrl = String(item.foto || "").trim();
+        if ((targetId && itemId && targetId === itemId) || (targetUrl && itemUrl && targetUrl === itemUrl)) {
+          matches.push({
+            row: item.row,
+            nama: item.nama,
+            jenis: item.jenis,
+            hargaJual: item.hargaJual,
+            foto: item.foto,
+            status: item.status,
+            similarity: 100,
+            reason: "Link/file foto yang sama sudah ada di katalog."
+          });
+          return;
+        }
+
+        if (fotoHash && item.fotoHash) {
+          const cmp = compareImageSignatures(fotoHash, item.fotoHash);
+          if (cmp && (cmp.hamming <= 10 || (cmp.hamming <= 14 && cmp.similarity >= 82))) {
+            matches.push({
+              row: item.row,
+              nama: item.nama,
+              jenis: item.jenis,
+              hargaJual: item.hargaJual,
+              foto: item.foto,
+              status: item.status,
+              similarity: cmp.similarity,
+              reason: "Sidik jari visual foto sangat mirip dengan barang ini."
+            });
+          }
+        }
+      });
+
+      return matches.sort(function (a, b) { return b.similarity - a.similarity; });
+    }
+
+    function mergeSimilarMatches(listA, listB) {
+      const byRow = {};
+      (listA || []).concat(listB || []).forEach(function (m) {
+        if (!m) return;
+        const key = String(m.row || m.nama);
+        if (!byRow[key] || m.similarity > byRow[key].similarity) {
+          byRow[key] = m;
+        }
+      });
+      return Object.keys(byRow)
+        .map(function (k) { return byRow[k]; })
+        .sort(function (a, b) { return b.similarity - a.similarity; })
+        .slice(0, 5);
+    }
+
+    function hideDuplicateWarning() {
+      const box = document.getElementById("duplicateWarningBox");
+      box.classList.add("hidden");
+      box.classList.remove("checking", "clean", "warn");
+      box.innerHTML = "";
+    }
+
+    function renderDuplicateWarning(state, matches, extraText) {
+      const box = document.getElementById("duplicateWarningBox");
+      box.classList.remove("hidden", "checking", "clean", "warn");
+
+      if (state === "checking") {
+        box.classList.add("checking");
+        let html = '<div class="dup-header"><span>🔍 Mengecek apakah foto mirip dengan barang yang sudah ada...</span></div>';
+        if (matches && matches.length > 0) {
+          html += buildDupItemsHtml(matches);
+        }
+        box.innerHTML = html;
+        return;
+      }
+
+      if (state === "clean") {
+        box.classList.add("clean");
+        box.innerHTML =
+          '<div class="dup-header"><span>✓ Tidak ditemukan foto mirip di katalog' +
+          (extraText ? " (" + escapeHtml(extraText) + ")" : "") +
+          ".</span></div>";
+        return;
+      }
+
+      if (state === "warn") {
+        box.classList.add("warn");
+        box.innerHTML =
+          '<div class="dup-header">' +
+            '<span>⚠️ Ditemukan ' + matches.length + " barang dengan foto mirip — cek dulu agar tidak terinput 2 kali!</span>" +
+          "</div>" +
+          buildDupItemsHtml(matches);
+      }
+    }
+
+    function buildDupItemsHtml(matches) {
+      return (
+        '<div class="dup-list">' +
+          matches.map(function (m) {
+            const isSold = String(m.status || "").trim().toLowerCase() === "terjual";
+            const sim = Math.round(Number(m.similarity) || 0);
+            const foto = m.foto ? escapeHtml(m.foto) : "";
+            return (
+              '<div class="dup-item">' +
+                (foto
+                  ? '<img class="dup-thumb" src="' + foto + '" alt="' + escapeHtml(m.nama) + '" referrerpolicy="no-referrer">'
+                  : '<div class="dup-thumb" style="display:flex;align-items:center;justify-content:center;">🧸</div>') +
+                '<div class="dup-info">' +
+                  '<div class="dup-name">' + escapeHtml(m.nama || "-") + "</div>" +
+                  '<div class="dup-meta">' +
+                    '<span class="dup-badge ' + (sim >= 90 ? "high" : "") + '">Mirip ' + sim + "%</span>" +
+                    '<span class="badge ' + (isSold ? "badge-sold" : "badge-avail") + '">' + (isSold ? "Terjual" : "Tersedia") + "</span>" +
+                    (m.jenis ? '<span class="badge badge-jenis">' + escapeHtml(m.jenis) + "</span>" : "") +
+                  "</div>" +
+                  '<div class="dup-reason">' + escapeHtml(m.reason || "") + "</div>" +
+                "</div>" +
+                '<button type="button" class="btn btn-soft btn-sm" data-dup-locate="' + escapeHtml(m.nama || "") + '">Lihat di Daftar</button>' +
+              "</div>"
+            );
+          }).join("") +
+        "</div>"
+      );
+    }
+
+    async function checkServerSimilarPhotos(jenisHint) {
+      if (!addCompressedPhoto) {
+        currentSimilarMatches = [];
+        hideDuplicateWarning();
+        return;
+      }
+
+      const mySeq = ++dupCheckSeq;
+      const localMatches = findLocalSimilarItems(addCompressedPhoto.fotoHash, "");
+      currentSimilarMatches = localMatches;
+      renderDuplicateWarning("checking", localMatches, "");
+
+      try {
+        const res = await apiPost({
+          action: "findSimilarPhotos",
+          token: getStoredToken(),
+          fotoBase64: addCompressedPhoto.base64,
+          fotoMimeType: addCompressedPhoto.mimeType,
+          fotoHash: addCompressedPhoto.fotoHash || "",
+          jenis: jenisHint || document.getElementById("addJenis").value
+        });
+
+        if (mySeq !== dupCheckSeq) return;
+
+        if (!res || !res.ok) {
+          if (localMatches.length > 0) {
+            renderDuplicateWarning("warn", localMatches, "");
+          } else {
+            hideDuplicateWarning();
+          }
+          return;
+        }
+
+        const merged = mergeSimilarMatches(localMatches, res.matches || []);
+        currentSimilarMatches = merged;
+
+        if (merged.length > 0) {
+          renderDuplicateWarning("warn", merged, "");
+        } else {
+          const info = res.checkedCount
+            ? "dicek terhadap " + res.checkedCount + " foto" + (res.aiUsed ? " + AI" : "")
+            : "";
+          renderDuplicateWarning("clean", [], info);
+        }
+      } catch (err) {
+        if (mySeq !== dupCheckSeq) return;
+        if (localMatches.length > 0) {
+          renderDuplicateWarning("warn", localMatches, "");
+        } else {
+          hideDuplicateWarning();
+        }
+      }
     }
 
     async function loadItems() {
@@ -1059,6 +1703,17 @@
       }).join("");
     }
 
+    function selectJenisOption(selectEl, jenisValue) {
+      const targetJenis = String(jenisValue || "Lainnya").trim();
+      for (let i = 0; i < selectEl.options.length; i++) {
+        if (selectEl.options[i].value.toLowerCase() === targetJenis.toLowerCase()) {
+          selectEl.selectedIndex = i;
+          return;
+        }
+      }
+      selectEl.value = "Lainnya";
+    }
+
     function openEditModal(item) {
       editCompressedPhoto = null;
       document.getElementById("editRow").value = item.row || "";
@@ -1069,19 +1724,7 @@
       document.getElementById("editFotoFile").value = "";
       document.getElementById("editFotoPreviewWrap").classList.add("hidden");
 
-      const jenisSelect = document.getElementById("editJenis");
-      const targetJenis = String(item.jenis || "Lainnya").trim();
-      let matched = false;
-      for (let i = 0; i < jenisSelect.options.length; i++) {
-        if (jenisSelect.options[i].value.toLowerCase() === targetJenis.toLowerCase()) {
-          jenisSelect.selectedIndex = i;
-          matched = true;
-          break;
-        }
-      }
-      if (!matched) {
-        jenisSelect.value = "Lainnya";
-      }
+      selectJenisOption(document.getElementById("editJenis"), item.jenis);
 
       const isSold = String(item.status || "").trim().toLowerCase() === "terjual";
       document.getElementById("editStatus").value = isSold ? "Terjual" : "Tersedia";
@@ -1095,12 +1738,95 @@
       document.body.style.overflow = "";
     }
 
+    function hideAiBox() {
+      const box = document.getElementById("aiSuggestionBox");
+      box.classList.add("hidden");
+      box.classList.remove("error");
+      document.getElementById("aiLoadingState").classList.add("hidden");
+      document.getElementById("aiErrorState").classList.add("hidden");
+      document.getElementById("aiResultState").classList.add("hidden");
+    }
+
+    function showAiLoading() {
+      const box = document.getElementById("aiSuggestionBox");
+      box.classList.remove("hidden", "error");
+      document.getElementById("aiLoadingState").classList.remove("hidden");
+      document.getElementById("aiErrorState").classList.add("hidden");
+      document.getElementById("aiResultState").classList.add("hidden");
+    }
+
+    function showAiError(message) {
+      const box = document.getElementById("aiSuggestionBox");
+      box.classList.remove("hidden");
+      box.classList.add("error");
+      document.getElementById("aiLoadingState").classList.add("hidden");
+      document.getElementById("aiErrorState").classList.remove("hidden");
+      document.getElementById("aiResultState").classList.add("hidden");
+      document.getElementById("aiErrorText").textContent = message || "Gagal menganalisa foto dengan AI.";
+    }
+
+    function showAiSuggestion(suggestion) {
+      lastAiSuggestion = suggestion;
+      const box = document.getElementById("aiSuggestionBox");
+      box.classList.remove("hidden", "error");
+      document.getElementById("aiLoadingState").classList.add("hidden");
+      document.getElementById("aiErrorState").classList.add("hidden");
+      document.getElementById("aiResultState").classList.remove("hidden");
+
+      document.getElementById("aiSuggestedNama").textContent = suggestion.nama || "-";
+      document.getElementById("aiSuggestedJenis").textContent = suggestion.jenis || "Lainnya";
+      document.getElementById("aiSuggestedHarga").textContent = suggestion.hargaSaran || "-";
+      document.getElementById("aiSuggestedRange").textContent = suggestion.hargaRentang
+        ? "Rentang pasar preloved: " + suggestion.hargaRentang
+        : "";
+      document.getElementById("aiExplanation").textContent =
+        suggestion.penjelasan || "Tidak ada penjelasan tambahan dari AI.";
+    }
+
+    async function analyzeCurrentAddPhoto() {
+      if (!addCompressedPhoto) {
+        hideAiBox();
+        return;
+      }
+
+      const mySeq = ++aiRequestSeq;
+      lastAiSuggestion = null;
+      showAiLoading();
+
+      try {
+        const res = await apiPost({
+          action: "analyzePhoto",
+          token: getStoredToken(),
+          fotoBase64: addCompressedPhoto.base64,
+          fotoMimeType: addCompressedPhoto.mimeType
+        });
+
+        if (mySeq !== aiRequestSeq) return;
+
+        if (!res || !res.ok || !res.suggestion) {
+          showAiError((res && res.error) || "Gagal mendapatkan sugesti AI untuk foto ini.");
+          return;
+        }
+
+        showAiSuggestion(res.suggestion);
+      } catch (err) {
+        if (mySeq !== aiRequestSeq) return;
+        showAiError(err.message || "Gagal menghubungi layanan analisa foto AI.");
+      }
+    }
+
     function resetAddPhoto() {
+      aiRequestSeq++;
+      dupCheckSeq++;
       addCompressedPhoto = null;
+      lastAiSuggestion = null;
+      currentSimilarMatches = [];
       document.getElementById("addFotoFile").value = "";
       document.getElementById("addFotoPreviewWrap").classList.add("hidden");
       document.getElementById("addFotoPreview").src = "";
       document.getElementById("addFotoInfo").textContent = "";
+      hideAiBox();
+      hideDuplicateWarning();
     }
 
     /* ==================== EVENT LISTENERS ==================== */
@@ -1176,16 +1902,109 @@
         document.getElementById("addFotoInfo").textContent =
           compressed.filename + " (" + compressed.width + "×" + compressed.height + "px, ~" + compressed.sizeKB + " KB)";
         document.getElementById("addFotoPreviewWrap").classList.remove("hidden");
+
+        // Cek foto mirip instan secara lokal sambil menjalankan analisa AI
+        const instantMatches = findLocalSimilarItems(compressed.fotoHash, "");
+        currentSimilarMatches = instantMatches;
+        renderDuplicateWarning("checking", instantMatches, "");
+
+        await analyzeCurrentAddPhoto();
+        const jenisHint = (lastAiSuggestion && lastAiSuggestion.jenis) || document.getElementById("addJenis").value;
+        await checkServerSimilarPhotos(jenisHint);
       } catch (err) {
         resetAddPhoto();
         showToast(err.message, "error");
       }
     });
 
+    document.getElementById("addFotoUrl").addEventListener("change", function () {
+      if (addCompressedPhoto) return;
+      const urlVal = this.value.trim();
+      if (!urlVal) {
+        currentSimilarMatches = [];
+        hideDuplicateWarning();
+        return;
+      }
+      const matches = findLocalSimilarItems("", urlVal);
+      currentSimilarMatches = matches;
+      if (matches.length > 0) {
+        renderDuplicateWarning("warn", matches, "");
+      } else {
+        hideDuplicateWarning();
+      }
+    });
+
+    document.getElementById("duplicateWarningBox").addEventListener("click", function (e) {
+      const btn = e.target.closest("button[data-dup-locate]");
+      if (!btn) return;
+      const targetNama = btn.getAttribute("data-dup-locate") || "";
+      document.getElementById("adminSearch").value = targetNama;
+      statusFilter = "Semua";
+      document.querySelectorAll(".pill-btn").forEach(function (b) {
+        b.classList.toggle("active", b.getAttribute("data-filter") === "Semua");
+      });
+      renderList();
+      document.getElementById("adminList").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    document.getElementById("reanalyzeFotoBtn").addEventListener("click", async function () {
+      await analyzeCurrentAddPhoto();
+      const jenisHint = (lastAiSuggestion && lastAiSuggestion.jenis) || document.getElementById("addJenis").value;
+      await checkServerSimilarPhotos(jenisHint);
+    });
+    document.getElementById("retryAiBtn").addEventListener("click", analyzeCurrentAddPhoto);
+
+    document.getElementById("applyAllAiBtn").addEventListener("click", function () {
+      if (!lastAiSuggestion) return;
+      if (lastAiSuggestion.nama) {
+        document.getElementById("addNama").value = lastAiSuggestion.nama;
+      }
+      if (lastAiSuggestion.jenis) {
+        selectJenisOption(document.getElementById("addJenis"), lastAiSuggestion.jenis);
+      }
+      if (lastAiSuggestion.hargaSaran) {
+        document.getElementById("addHarga").value = lastAiSuggestion.hargaSaran;
+      }
+      showToast("Sugesti AI diterapkan ke form.", "success");
+    });
+
+    document.getElementById("applyNameCatAiBtn").addEventListener("click", function () {
+      if (!lastAiSuggestion) return;
+      if (lastAiSuggestion.nama) {
+        document.getElementById("addNama").value = lastAiSuggestion.nama;
+      }
+      if (lastAiSuggestion.jenis) {
+        selectJenisOption(document.getElementById("addJenis"), lastAiSuggestion.jenis);
+      }
+      showToast("Nama & kategori dari sugesti AI diterapkan.", "success");
+    });
+
+    document.getElementById("applyPriceAiBtn").addEventListener("click", function () {
+      if (!lastAiSuggestion) return;
+      if (lastAiSuggestion.hargaSaran) {
+        document.getElementById("addHarga").value = lastAiSuggestion.hargaSaran;
+      }
+      showToast("Harga dari sugesti AI diterapkan.", "success");
+    });
+
     document.getElementById("clearAddFotoBtn").addEventListener("click", resetAddPhoto);
 
     document.getElementById("addForm").addEventListener("submit", async function (e) {
       e.preventDefault();
+
+      if (currentSimilarMatches.length > 0) {
+        const topNames = currentSimilarMatches
+          .slice(0, 3)
+          .map(function (m) { return "- " + (m.nama || "-") + " (mirip " + Math.round(m.similarity) + "%)"; })
+          .join("\n");
+        const proceed = confirm(
+          "Peringatan: foto ini mirip dengan barang yang sudah ada di katalog:\n\n" +
+          topNames +
+          "\n\nYakin tetap ingin menambahkan sebagai barang baru?"
+        );
+        if (!proceed) return;
+      }
+
       const submitBtn = document.getElementById("addSubmitBtn");
       submitBtn.disabled = true;
       submitBtn.textContent = "Menyimpan...";
@@ -1197,8 +2016,9 @@
           nama: document.getElementById("addNama").value.trim(),
           jenis: document.getElementById("addJenis").value,
           hargaJual: document.getElementById("addHarga").value.trim(),
-          status: document.getElementById("addStatus").value,
-          fotoUrl: document.getElementById("addFotoUrl").value.trim()
+          status: "Tersedia",
+          fotoUrl: document.getElementById("addFotoUrl").value.trim(),
+          fotoHash: addCompressedPhoto ? (addCompressedPhoto.fotoHash || "") : ""
         };
 
         if (addCompressedPhoto) {
@@ -1225,6 +2045,205 @@
     });
 
     document.getElementById("adminSearch").addEventListener("input", renderList);
+
+    function findLocalDuplicatePairs() {
+      const pairs = [];
+      for (let i = 0; i < allItems.length; i++) {
+        const a = allItems[i];
+        const idA = extractDriveFileId(a.foto);
+        const urlA = String(a.foto || "").trim();
+        for (let j = i + 1; j < allItems.length; j++) {
+          const b = allItems[j];
+          const idB = extractDriveFileId(b.foto);
+          const urlB = String(b.foto || "").trim();
+
+          if ((idA && idB && idA === idB) || (urlA && urlB && urlA === urlB)) {
+            pairs.push({
+              similarity: 100,
+              reason: "Link/file foto yang sama dipakai di dua baris.",
+              itemA: a,
+              itemB: b
+            });
+            continue;
+          }
+
+          if (a.fotoHash && b.fotoHash) {
+            const cmp = compareImageSignatures(a.fotoHash, b.fotoHash);
+            if (cmp && (cmp.hamming <= 10 || (cmp.hamming <= 14 && cmp.similarity >= 82))) {
+              pairs.push({
+                similarity: cmp.similarity,
+                reason: "Sidik jari visual foto sangat mirip.",
+                itemA: a,
+                itemB: b
+              });
+            }
+          }
+        }
+      }
+      return pairs;
+    }
+
+    function renderDuplicateScanPanel(pairs, infoText) {
+      const panel = document.getElementById("duplicateScanPanel");
+      panel.classList.remove("hidden", "clean");
+
+      if (!pairs || pairs.length === 0) {
+        panel.classList.add("clean");
+        panel.innerHTML =
+          '<div class="dup-scan-header">' +
+            '<span>✓ Tidak ditemukan foto yang mirip atau duplikat' + (infoText ? " (" + escapeHtml(infoText) + ")" : "") + ".</span>" +
+            '<button type="button" class="btn btn-soft btn-sm" data-scan-close="1">Tutup</button>' +
+          "</div>";
+        return;
+      }
+
+      const cardsHtml = pairs.map(function (pair) {
+        const sim = Math.round(Number(pair.similarity) || 0);
+        return (
+          '<div class="dup-pair-card">' +
+            '<div class="dup-pair-top">' +
+              '<span class="dup-badge ' + (sim >= 90 ? "high" : "") + '">Mirip ' + sim + "%</span>" +
+              "<span>" + escapeHtml(pair.reason || "") + "</span>" +
+            "</div>" +
+            '<div class="dup-pair-grid">' +
+              buildDupSideHtml(pair.itemA) +
+              buildDupSideHtml(pair.itemB) +
+            "</div>" +
+          "</div>"
+        );
+      }).join("");
+
+      panel.innerHTML =
+        '<div class="dup-scan-header">' +
+          '<span>⚠️ Ditemukan ' + pairs.length + " pasangan foto mirip" + (infoText ? " (" + escapeHtml(infoText) + ")" : "") + "</span>" +
+          '<button type="button" class="btn btn-soft btn-sm" data-scan-close="1">Tutup</button>' +
+        "</div>" +
+        '<div class="dup-pair-list">' + cardsHtml + "</div>";
+    }
+
+    function buildDupSideHtml(item) {
+      if (!item) return "";
+      const isSold = String(item.status || "").trim().toLowerCase() === "terjual";
+      const foto = item.foto ? escapeHtml(item.foto) : "";
+      const rowNum = Number(item.row) || 0;
+      const hasRow = rowNum > 0;
+      const disabledAttr = hasRow ? "" : " disabled";
+
+      return (
+        '<div class="dup-side">' +
+          (foto
+            ? '<img class="dup-thumb" src="' + foto + '" alt="' + escapeHtml(item.nama) + '" referrerpolicy="no-referrer">'
+            : '<div class="dup-thumb" style="display:flex;align-items:center;justify-content:center;">🧸</div>') +
+          '<div class="dup-side-body">' +
+            '<div class="dup-name">' + escapeHtml(item.nama || "-") + "</div>" +
+            '<div class="dup-meta">' +
+              '<span class="badge ' + (isSold ? "badge-sold" : "badge-avail") + '">' + (isSold ? "Terjual" : "Tersedia") + "</span>" +
+              (item.jenis ? '<span class="badge badge-jenis">' + escapeHtml(item.jenis) + "</span>" : "") +
+              (hasRow ? '<span class="dup-reason">Baris #' + rowNum + "</span>" : "") +
+            "</div>" +
+            '<div class="dup-side-actions">' +
+              '<button type="button" class="btn btn-soft btn-sm" data-scan-edit="' + rowNum + '"' + disabledAttr + ">Edit</button>" +
+              '<button type="button" class="btn btn-danger btn-sm" data-scan-delete="' + rowNum + '"' + disabledAttr + ">Hapus</button>" +
+            "</div>" +
+          "</div>" +
+        "</div>"
+      );
+    }
+
+    document.getElementById("scanDuplicatesBtn").addEventListener("click", async function () {
+      const btn = this;
+      const panel = document.getElementById("duplicateScanPanel");
+      btn.disabled = true;
+      btn.textContent = "Memindai...";
+
+      panel.classList.remove("hidden", "clean");
+      panel.innerHTML =
+        '<div class="dup-scan-header">' +
+          '<span>🔍 Sedang memindai foto katalog untuk mencari barang mirip/duplikat...</span>' +
+        "</div>";
+
+      const localPairs = findLocalDuplicatePairs();
+
+      try {
+        const res = await apiPost({
+          action: "scanDuplicates",
+          token: getStoredToken()
+        });
+
+        const byKey = {};
+        localPairs.concat((res && res.ok && Array.isArray(res.pairs)) ? res.pairs : []).forEach(function (p) {
+          if (!p || !p.itemA || !p.itemB) return;
+          const rA = Number(p.itemA.row) || 0;
+          const rB = Number(p.itemB.row) || 0;
+          const key = Math.min(rA, rB) + "_" + Math.max(rA, rB);
+          if (!byKey[key] || p.similarity > byKey[key].similarity) {
+            byKey[key] = p;
+          }
+        });
+
+        const mergedPairs = Object.keys(byKey)
+          .map(function (k) { return byKey[k]; })
+          .sort(function (a, b) { return b.similarity - a.similarity; });
+
+        const info = res && res.ok && res.scannedCount
+          ? "dipindai " + res.scannedCount + " foto" + (res.aiUsed ? " + AI" : "")
+          : "";
+        renderDuplicateScanPanel(mergedPairs, info);
+      } catch (err) {
+        renderDuplicateScanPanel(localPairs, "hanya cek lokal");
+        showToast("Gagal pindai via server: " + err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🔍 Cek Foto Mirip";
+      }
+    });
+
+    document.getElementById("duplicateScanPanel").addEventListener("click", async function (e) {
+      if (e.target.closest("button[data-scan-close]")) {
+        this.classList.add("hidden");
+        return;
+      }
+
+      const editBtn = e.target.closest("button[data-scan-edit]");
+      if (editBtn) {
+        const rowNum = parseInt(editBtn.getAttribute("data-scan-edit"), 10);
+        const item = allItems.find(function (x) { return Number(x.row) === rowNum; });
+        if (item) openEditModal(item);
+        return;
+      }
+
+      const delBtn = e.target.closest("button[data-scan-delete]");
+      if (delBtn) {
+        const rowNum = parseInt(delBtn.getAttribute("data-scan-delete"), 10);
+        const item = allItems.find(function (x) { return Number(x.row) === rowNum; });
+        if (!item) return;
+
+        const ok = confirm('Hapus barang "' + (item.nama || "-") + '" (baris #' + rowNum + ") dari Google Sheets?");
+        if (!ok) return;
+
+        delBtn.disabled = true;
+        delBtn.textContent = "Menghapus...";
+
+        try {
+          const res = await apiPost({
+            action: "delete",
+            token: getStoredToken(),
+            row: item.row,
+            expectedNama: item.nama
+          });
+          if (!res || !res.ok) {
+            throw new Error((res && res.error) || "Gagal menghapus barang.");
+          }
+          showToast("Barang berhasil dihapus.", "success");
+          await loadItems();
+          document.getElementById("duplicateScanPanel").classList.add("hidden");
+        } catch (err) {
+          showToast(err.message, "error");
+          delBtn.disabled = false;
+          delBtn.textContent = "Hapus";
+        }
+      }
+    });
 
     document.querySelectorAll(".pill-btn").forEach(function (btn) {
       btn.addEventListener("click", function () {
@@ -1363,6 +2382,7 @@
           payload.fotoBase64 = editCompressedPhoto.base64;
           payload.fotoMimeType = editCompressedPhoto.mimeType;
           payload.fotoName = editCompressedPhoto.filename;
+          payload.fotoHash = editCompressedPhoto.fotoHash || "";
         }
 
         const res = await apiPost(payload);

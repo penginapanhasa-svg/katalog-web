@@ -29,7 +29,10 @@ const CONFIG = {
   DEFAULT_ADMIN_PASSWORD_HASH: 'd82494f05d6917ba02f7aaa29689ccb444bb73f20380876cb05d1f37537b7892',
 
   // Masa berlaku token sesi login (detik). 21600 = 6 jam (maksimal CacheService).
-  SESSION_TTL_SECONDS: 21600
+  SESSION_TTL_SECONDS: 21600,
+
+  // Model Google Gemini default untuk analisa foto & sugesti harga (API key di Script Properties: GEMINI_API_KEY).
+  GEMINI_MODEL: 'gemini-2.5-flash'
 };
 
 const HEADER_ALIASES = {
@@ -38,7 +41,8 @@ const HEADER_ALIASES = {
   hargaJual: ['hargajual', 'harga', 'price', 'hargabarang'],
   foto: ['foto', 'gambar', 'image', 'linkfoto', 'urlfoto', 'fotobarang', 'photo'],
   status: ['status', 'keteranganstatus', 'ketersediaan', 'stok'],
-  tanggal: ['tanggal', 'tgl', 'date', 'createdat', 'waktu']
+  tanggal: ['tanggal', 'tgl', 'date', 'createdat', 'waktu'],
+  fotoHash: ['fotohash', 'hashfoto', 'imagehash', 'sidikjarifoto', 'hash']
 };
 
 const DEFAULT_HEADERS = ['Nama Barang', 'Jenis', 'Harga Jual', 'Foto', 'Status'];
@@ -75,6 +79,7 @@ function doGet(e) {
       const hargaJual = cellToString_(rowData, map.hargaJual);
       const foto = normalizeFotoUrl_(cellToString_(rowData, map.foto));
       const status = normalizeStatus_(cellToString_(rowData, map.status));
+      const fotoHash = cellToString_(rowData, map.fotoHash);
 
       items.push({
         row: i + 1,
@@ -82,7 +87,8 @@ function doGet(e) {
         jenis: jenis,
         hargaJual: hargaJual,
         foto: foto,
-        status: status
+        status: status,
+        fotoHash: fotoHash
       });
     }
 
@@ -142,6 +148,15 @@ function doPost(e) {
     }
     if (action === 'delete') {
       return handleDelete_(payload);
+    }
+    if (action === 'analyzePhoto') {
+      return handleAnalyzePhoto_(payload);
+    }
+    if (action === 'findSimilarPhotos') {
+      return handleFindSimilarPhotos_(payload);
+    }
+    if (action === 'scanDuplicates') {
+      return handleScanDuplicates_(payload);
     }
 
     return jsonResponse_({ ok: false, error: 'Aksi tidak dikenal: ' + action });
@@ -249,6 +264,7 @@ function handleAdd_(payload) {
   const jenis = String(payload.jenis || 'Lainnya').trim() || 'Lainnya';
   const hargaJual = String(payload.hargaJual || '').trim();
   const status = normalizeStatus_(payload.status);
+  const fotoHash = String(payload.fotoHash || '').trim();
 
   let fotoUrl = normalizeFotoUrl_(String(payload.fotoUrl || '').trim());
   if (payload.fotoBase64) {
@@ -270,6 +286,10 @@ function handleAdd_(payload) {
       throw new Error('Kolom "Nama Barang" tidak ditemukan pada baris 1 Google Sheets.');
     }
 
+    if (fotoHash) {
+      ensureFotoHashColumn_(sheet, headers, map);
+    }
+
     const rowValues = new Array(headers.length).fill('');
     rowValues[map.nama] = nama;
     if (map.jenis !== -1) rowValues[map.jenis] = jenis;
@@ -277,6 +297,7 @@ function handleAdd_(payload) {
     if (map.foto !== -1) rowValues[map.foto] = fotoUrl;
     if (map.status !== -1) rowValues[map.status] = status;
     if (map.tanggal !== -1) rowValues[map.tanggal] = new Date();
+    if (map.fotoHash !== -1 && fotoHash) rowValues[map.fotoHash] = fotoHash;
 
     sheet.appendRow(rowValues);
     const newRow = sheet.getLastRow();
@@ -289,7 +310,8 @@ function handleAdd_(payload) {
         jenis: jenis,
         hargaJual: hargaJual,
         foto: fotoUrl,
-        status: status
+        status: status,
+        fotoHash: fotoHash
       }
     });
   } finally {
@@ -359,6 +381,7 @@ function handleUpdate_(payload) {
   const jenis = String(payload.jenis || 'Lainnya').trim() || 'Lainnya';
   const hargaJual = String(payload.hargaJual || '').trim();
   const status = normalizeStatus_(payload.status);
+  const fotoHash = String(payload.fotoHash || '').trim();
 
   let fotoUrl = null;
   if (payload.fotoBase64) {
@@ -402,6 +425,10 @@ function handleUpdate_(payload) {
       }
     }
 
+    if (fotoHash) {
+      ensureFotoHashColumn_(sheet, headers, map);
+    }
+
     sheet.getRange(row, map.nama + 1).setValue(nama);
     if (map.jenis !== -1) sheet.getRange(row, map.jenis + 1).setValue(jenis);
     if (map.hargaJual !== -1) sheet.getRange(row, map.hargaJual + 1).setValue(hargaJual);
@@ -417,6 +444,16 @@ function handleUpdate_(payload) {
       }
     }
 
+    let finalFotoHash = '';
+    if (map.fotoHash !== -1) {
+      if (fotoHash) {
+        sheet.getRange(row, map.fotoHash + 1).setValue(fotoHash);
+        finalFotoHash = fotoHash;
+      } else {
+        finalFotoHash = String(sheet.getRange(row, map.fotoHash + 1).getValue() || '').trim();
+      }
+    }
+
     return jsonResponse_({
       ok: true,
       item: {
@@ -425,7 +462,8 @@ function handleUpdate_(payload) {
         jenis: jenis,
         hargaJual: hargaJual,
         foto: finalFoto,
-        status: status
+        status: status,
+        fotoHash: finalFotoHash
       }
     });
   } finally {
@@ -476,6 +514,712 @@ function handleDelete_(payload) {
   }
 }
 
+/* ==================== HANDLER AI ANALISA FOTO (GEMINI) ==================== */
+
+function handleAnalyzePhoto_(payload) {
+  const props = PropertiesService.getScriptProperties();
+  const apiKey = String(props.getProperty('GEMINI_API_KEY') || '').trim();
+
+  if (!apiKey) {
+    return jsonResponse_({
+      ok: false,
+      configMissing: true,
+      error: 'GEMINI_API_KEY belum diatur di Script Properties Google Apps Script. Tambahkan API Key Gemini dari Google AI Studio di Project Settings -> Script Properties.'
+    });
+  }
+
+  const rawBase64 = String(payload.fotoBase64 || '').trim();
+  if (!rawBase64) {
+    return jsonResponse_({ ok: false, error: 'Foto belum dipilih untuk dianalisa.' });
+  }
+
+  const cleanedBase64 = rawBase64.replace(/^data:[^;]+;base64,/i, '');
+  const safeMime = /^image\//i.test(String(payload.fotoMimeType || ''))
+    ? String(payload.fotoMimeType)
+    : 'image/jpeg';
+
+  const model = String(props.getProperty('GEMINI_MODEL') || CONFIG.GEMINI_MODEL).trim() || CONFIG.GEMINI_MODEL;
+  const allowedCategories = ['Stroller', 'Car Seat', 'Bouncer', 'Gendongan Bayi', 'Lainnya'];
+  const priceReferences = getCatalogPriceReferences_(20);
+
+  let prompt =
+    'Kamu adalah asisten kurator untuk toko barang bayi preloved di Indonesia ("Gudang Preloved"). ' +
+    'Analisa foto barang yang diberikan dengan teliti dan kembalikan JSON sesuai skema.\n\n' +
+    'Tugas:\n' +
+    '1. "nama": Identifikasi jenis barang, perkiraan merek/seri (hanya jika terlihat jelas, jangan mengarang jika ragu), serta warna/ciri utama dalam bahasa Indonesia yang ringkas dan menarik untuk katalog.\n' +
+    '2. "jenis": Pilih SATU kategori paling tepat dari: "Stroller", "Car Seat", "Bouncer", "Gendongan Bayi", atau "Lainnya".\n' +
+    '3. "hargaSaran": Satu nominal rekomendasi harga jual preloved di Indonesia dengan format contoh "Rp 450.000".\n' +
+    '4. "hargaRentang": Kisaran harga pasar preloved wajar di Indonesia dengan format contoh "Rp 350.000 - Rp 550.000".\n' +
+    '5. "penjelasan": Tulis 2-3 kalimat singkat bahasa Indonesia yang menjelaskan barang apa yang teridentifikasi, kondisi visual yang terlihat dari foto, dan alasan perkiraan rentang harganya.';
+
+  if (priceReferences.length > 0) {
+    prompt += '\n\nSebagai referensi tambahan, berikut beberapa contoh data harga dari katalog toko ini:\n' +
+      priceReferences.join('\n');
+  }
+
+  const requestBody = {
+    contents: [
+      {
+        parts: [
+          { text: prompt },
+          {
+            inline_data: {
+              mime_type: safeMime,
+              data: cleanedBase64
+            }
+          }
+        ]
+      }
+    ],
+    generationConfig: {
+      temperature: 0.3,
+      responseMimeType: 'application/json',
+      responseSchema: {
+        type: 'OBJECT',
+        properties: {
+          nama: { type: 'STRING' },
+          jenis: { type: 'STRING', enum: allowedCategories },
+          hargaSaran: { type: 'STRING' },
+          hargaRentang: { type: 'STRING' },
+          penjelasan: { type: 'STRING' }
+        },
+        required: ['nama', 'jenis', 'hargaSaran', 'hargaRentang', 'penjelasan']
+      }
+    }
+  };
+
+  const url =
+    'https://generativelanguage.googleapis.com/v1beta/models/' +
+    encodeURIComponent(model) +
+    ':generateContent?key=' +
+    encodeURIComponent(apiKey);
+
+  const response = UrlFetchApp.fetch(url, {
+    method: 'post',
+    contentType: 'application/json',
+    payload: JSON.stringify(requestBody),
+    muteHttpExceptions: true
+  });
+
+  const statusCode = response.getResponseCode();
+  const responseText = response.getContentText() || '';
+
+  if (statusCode >= 400) {
+    let apiErrMsg = 'Gemini API mengembalikan error HTTP ' + statusCode + '.';
+    try {
+      const errJson = JSON.parse(responseText);
+      if (errJson && errJson.error && errJson.error.message) {
+        apiErrMsg = 'Gagal analisa foto (Gemini HTTP ' + statusCode + '): ' + errJson.error.message;
+      }
+    } catch (e) {}
+    return jsonResponse_({ ok: false, error: apiErrMsg });
+  }
+
+  let parsedEnvelope;
+  try {
+    parsedEnvelope = JSON.parse(responseText);
+  } catch (e) {
+    return jsonResponse_({ ok: false, error: 'Respons Gemini API tidak dapat dibaca.' });
+  }
+
+  const candidate = parsedEnvelope && parsedEnvelope.candidates && parsedEnvelope.candidates[0];
+  const parts = candidate && candidate.content && candidate.content.parts;
+  const rawText = parts && parts[0] && parts[0].text ? String(parts[0].text).trim() : '';
+
+  if (!rawText) {
+    return jsonResponse_({ ok: false, error: 'AI tidak mengembalikan hasil analisa untuk foto ini.' });
+  }
+
+  const cleanedJsonText = rawText
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/, '')
+    .trim();
+
+  let suggestionRaw;
+  try {
+    suggestionRaw = JSON.parse(cleanedJsonText);
+  } catch (e) {
+    return jsonResponse_({ ok: false, error: 'Format hasil analisa AI tidak valid.' });
+  }
+
+  const rawJenis = String(suggestionRaw.jenis || '').trim().toLowerCase();
+  let normalizedJenis = 'Lainnya';
+  for (let i = 0; i < allowedCategories.length; i++) {
+    if (allowedCategories[i].toLowerCase() === rawJenis) {
+      normalizedJenis = allowedCategories[i];
+      break;
+    }
+  }
+
+  return jsonResponse_({
+    ok: true,
+    suggestion: {
+      nama: String(suggestionRaw.nama || '').trim(),
+      jenis: normalizedJenis,
+      hargaSaran: String(suggestionRaw.hargaSaran || '').trim(),
+      hargaRentang: String(suggestionRaw.hargaRentang || '').trim(),
+      penjelasan: String(suggestionRaw.penjelasan || '').trim()
+    }
+  });
+}
+
+function getCatalogPriceReferences_(limit) {
+  const maxItems = limit || 20;
+  try {
+    const sheet = getTargetSheet_();
+    const lastRow = sheet.getLastRow();
+    const lastCol = sheet.getLastColumn();
+    if (lastRow < 2 || lastCol < 1) return [];
+
+    const values = sheet.getRange(1, 1, lastRow, lastCol).getValues();
+    const map = buildHeaderMap_(values[0]);
+    if (map.nama === -1 || map.hargaJual === -1) return [];
+
+    const refs = [];
+    for (let i = values.length - 1; i >= 1 && refs.length < maxItems; i--) {
+      const rowData = values[i];
+      const nama = cellToString_(rowData, map.nama);
+      const harga = cellToString_(rowData, map.hargaJual);
+      if (!nama || !harga) continue;
+      const jenis = cellToString_(rowData, map.jenis) || 'Lainnya';
+      refs.push('- ' + nama + ' (' + jenis + '): ' + harga);
+    }
+    return refs;
+  } catch (err) {
+    return [];
+  }
+}
+
+/* ==================== HANDLER DETEKSI FOTO MIRIP / DUPLIKAT ==================== */
+
+function handleFindSimilarPhotos_(payload) {
+  const rawBase64 = String(payload.fotoBase64 || '').trim();
+  if (!rawBase64) {
+    return jsonResponse_({ ok: false, error: 'Foto belum tersedia untuk dicek kemiripannya.' });
+  }
+
+  const cleanedBase64 = rawBase64.replace(/^data:[^;]+;base64,/i, '');
+  const safeMime = /^image\//i.test(String(payload.fotoMimeType || ''))
+    ? String(payload.fotoMimeType)
+    : 'image/jpeg';
+  const targetJenis = String(payload.jenis || '').trim().toLowerCase();
+  const targetHash = String(payload.fotoHash || '').trim();
+
+  const allItems = getAllSheetItems_();
+  const matchesByRow = {};
+
+  function addMatch_(item, similarity, reason) {
+    const rowKey = String(item.row);
+    const sim = Math.max(0, Math.min(100, Math.round(Number(similarity) || 0)));
+    const existing = matchesByRow[rowKey];
+    if (!existing || sim > existing.similarity) {
+      matchesByRow[rowKey] = {
+        row: item.row,
+        nama: item.nama,
+        jenis: item.jenis,
+        hargaJual: item.hargaJual,
+        foto: item.foto,
+        status: item.status,
+        similarity: sim,
+        reason: String(reason || 'Foto terlihat mirip dengan barang di katalog.')
+      };
+    }
+  }
+
+  // 1. Cek cepat dengan perceptual hash yang sudah tersimpan di Google Sheets
+  if (targetHash) {
+    for (let i = 0; i < allItems.length; i++) {
+      const item = allItems[i];
+      if (!item.fotoHash) continue;
+      const cmp = compareFotoHashesServer_(targetHash, item.fotoHash);
+      if (cmp && (cmp.hamming <= 10 || (cmp.hamming <= 14 && cmp.similarity >= 82))) {
+        addMatch_(
+          item,
+          cmp.similarity,
+          'Sidik jari visual foto sangat mirip dengan barang ini.'
+        );
+      }
+    }
+  }
+
+  // 2. Pilih maksimal 15 kandidat barang berfoto (terbaru dulu, utamakan kategori sama & Tersedia)
+  const itemsWithPhoto = allItems.filter(function (item) {
+    return Boolean(item.foto);
+  });
+
+  const sortedCandidates = itemsWithPhoto.slice().sort(function (a, b) {
+    const aSameJenis = targetJenis && String(a.jenis || '').trim().toLowerCase() === targetJenis ? 1 : 0;
+    const bSameJenis = targetJenis && String(b.jenis || '').trim().toLowerCase() === targetJenis ? 1 : 0;
+    if (aSameJenis !== bSameJenis) return bSameJenis - aSameJenis;
+
+    const aAvail = String(a.status || '').toLowerCase() !== 'terjual' ? 1 : 0;
+    const bAvail = String(b.status || '').toLowerCase() !== 'terjual' ? 1 : 0;
+    if (aAvail !== bAvail) return bAvail - aAvail;
+
+    return b.row - a.row;
+  }).slice(0, 15);
+
+  const fetched = fetchThumbnailsBatch_(sortedCandidates);
+
+  // 3. Cek kesamaan byte-hash file gambar
+  let uploadByteHash = '';
+  try {
+    uploadByteHash = sha256HexBytes_(Utilities.base64Decode(cleanedBase64));
+  } catch (e) {}
+
+  if (uploadByteHash) {
+    for (let i = 0; i < fetched.length; i++) {
+      if (fetched[i].byteHash === uploadByteHash) {
+        addMatch_(
+          fetched[i].item,
+          100,
+          'File gambar identik dengan foto yang sudah ada di katalog.'
+        );
+      }
+    }
+  }
+
+  // 4. Cek visual menggunakan Gemini (jika GEMINI_API_KEY tersedia)
+  let aiUsed = false;
+  const props = PropertiesService.getScriptProperties();
+  const apiKey = String(props.getProperty('GEMINI_API_KEY') || '').trim();
+
+  if (apiKey && fetched.length > 0) {
+    const model = String(props.getProperty('GEMINI_MODEL') || CONFIG.GEMINI_MODEL).trim() || CONFIG.GEMINI_MODEL;
+    const parts = [
+      {
+        text:
+          'Kamu membantu mencegah barang preloved terinput 2 kali di toko "Gudang Preloved". ' +
+          'Bandingkan FOTO BARU dengan setiap foto KATALOG #1..#' + fetched.length + '. ' +
+          'Identifikasi apakah FOTO BARU menampilkan BARANG FISIK YANG SAMA atau SANGAT MIRIP ' +
+          '(walau sudut foto, pencahayaan, atau crop sedikit berbeda). ' +
+          'Hanya sertakan item dengan skor kemiripan >= 70. Maksimal 5 hasil paling mirip. ' +
+          'Jika tidak ada yang mirip, kembalikan {"matches": []}. ' +
+          'Gunakan bahasa Indonesia singkat untuk "reason".'
+      },
+      { text: 'FOTO BARU (yang akan ditambahkan):' },
+      { inline_data: { mime_type: safeMime, data: cleanedBase64 } }
+    ];
+
+    for (let i = 0; i < fetched.length; i++) {
+      const f = fetched[i];
+      parts.push({
+        text: 'KATALOG #' + (i + 1) + ': ' + f.item.nama + ' (' + (f.item.jenis || 'Lainnya') + ', ' + f.item.status + ')'
+      });
+      parts.push({
+        inline_data: { mime_type: f.mimeType, data: f.base64 }
+      });
+    }
+
+    const requestBody = {
+      contents: [{ parts: parts }],
+      generationConfig: {
+        temperature: 0.1,
+        responseMimeType: 'application/json',
+        responseSchema: {
+          type: 'OBJECT',
+          properties: {
+            matches: {
+              type: 'ARRAY',
+              items: {
+                type: 'OBJECT',
+                properties: {
+                  index: { type: 'INTEGER' },
+                  similarity: { type: 'INTEGER' },
+                  reason: { type: 'STRING' }
+                },
+                required: ['index', 'similarity', 'reason']
+              }
+            }
+          },
+          required: ['matches']
+        }
+      }
+    };
+
+    try {
+      const parsed = callGeminiJson_(model, apiKey, requestBody);
+      if (parsed && Array.isArray(parsed.matches)) {
+        aiUsed = true;
+        parsed.matches.forEach(function (m) {
+          const idx = parseInt(m.index, 10) - 1;
+          const sim = Number(m.similarity) || 0;
+          if (idx >= 0 && idx < fetched.length && sim >= 70) {
+            addMatch_(fetched[idx].item, sim, m.reason);
+          }
+        });
+      }
+    } catch (aiErr) {
+      // Tetap kembalikan hasil hash/byte-hash meskipun panggilan AI gagal.
+    }
+  }
+
+  const matches = Object.keys(matchesByRow)
+    .map(function (k) { return matchesByRow[k]; })
+    .sort(function (a, b) { return b.similarity - a.similarity; })
+    .slice(0, 5);
+
+  return jsonResponse_({
+    ok: true,
+    matches: matches,
+    checkedCount: fetched.length,
+    aiUsed: aiUsed
+  });
+}
+
+function handleScanDuplicates_(payload) {
+  const allItems = getAllSheetItems_();
+  const pairsByKey = {};
+
+  function addPair_(itemA, itemB, similarity, reason) {
+    if (!itemA || !itemB || itemA.row === itemB.row) return;
+    const first = itemA.row < itemB.row ? itemA : itemB;
+    const second = itemA.row < itemB.row ? itemB : itemA;
+    const key = first.row + '_' + second.row;
+    const sim = Math.max(0, Math.min(100, Math.round(Number(similarity) || 0)));
+    const existing = pairsByKey[key];
+    if (!existing || sim > existing.similarity) {
+      pairsByKey[key] = {
+        similarity: sim,
+        reason: String(reason || 'Foto terlihat mirip.'),
+        itemA: first,
+        itemB: second
+      };
+    }
+  }
+
+  // 1. Pengecekan deterministik seluruh baris (Drive ID / URL identik & Foto Hash mirip)
+  for (let i = 0; i < allItems.length; i++) {
+    const a = allItems[i];
+    const idA = extractDriveFileId_(a.foto);
+    const urlA = String(a.foto || '').trim();
+
+    for (let j = i + 1; j < allItems.length; j++) {
+      const b = allItems[j];
+      const idB = extractDriveFileId_(b.foto);
+      const urlB = String(b.foto || '').trim();
+
+      if ((idA && idB && idA === idB) || (urlA && urlB && urlA === urlB)) {
+        addPair_(a, b, 100, 'Link/file foto yang sama dipakai di dua baris.');
+        continue;
+      }
+
+      if (a.fotoHash && b.fotoHash) {
+        const cmp = compareFotoHashesServer_(a.fotoHash, b.fotoHash);
+        if (cmp && (cmp.hamming <= 10 || (cmp.hamming <= 14 && cmp.similarity >= 82))) {
+          addPair_(a, b, cmp.similarity, 'Sidik jari visual foto sangat mirip.');
+        }
+      }
+    }
+  }
+
+  // 2. Ambil thumbnail w200 secara paralel (maks 35 barang terbaru yang memiliki foto)
+  const withPhotoRecent = allItems
+    .filter(function (item) { return Boolean(item.foto); })
+    .sort(function (a, b) { return b.row - a.row; })
+    .slice(0, 35);
+
+  const fetched = fetchThumbnailsBatch_(withPhotoRecent);
+
+  // 3. Cek kesamaan byte-hash file thumbnail
+  for (let i = 0; i < fetched.length; i++) {
+    for (let j = i + 1; j < fetched.length; j++) {
+      if (fetched[i].byteHash && fetched[i].byteHash === fetched[j].byteHash) {
+        addPair_(
+          fetched[i].item,
+          fetched[j].item,
+          100,
+          'Isi file gambar identik (kemungkinan terunggah 2 kali).'
+        );
+      }
+    }
+  }
+
+  // 4. Cek visual per kategori via Gemini (maks 15 item per kategori)
+  let aiUsed = false;
+  const props = PropertiesService.getScriptProperties();
+  const apiKey = String(props.getProperty('GEMINI_API_KEY') || '').trim();
+
+  if (apiKey && fetched.length >= 2) {
+    const model = String(props.getProperty('GEMINI_MODEL') || CONFIG.GEMINI_MODEL).trim() || CONFIG.GEMINI_MODEL;
+    const groups = {};
+
+    fetched.forEach(function (f) {
+      const cat = String(f.item.jenis || 'Lainnya').trim().toLowerCase() || 'lainnya';
+      if (!groups[cat]) groups[cat] = [];
+      if (groups[cat].length < 15) {
+        groups[cat].push(f);
+      }
+    });
+
+    Object.keys(groups).forEach(function (cat) {
+      const group = groups[cat];
+      if (group.length < 2) return;
+
+      const parts = [
+        {
+          text:
+            'Kamu memeriksa daftar barang preloved kategori "' + (group[0].item.jenis || 'Lainnya') + '" ' +
+            'untuk menemukan pasangan foto yang kemungkinan merupakan BARANG FISIK YANG SAMA atau SANGAT MIRIP ' +
+            '(khawatir terinput 2 kali walau sudut/pencahayaan/crop berbeda). ' +
+            'Periksa foto #1..#' + group.length + '. Hanya laporkan pasangan dengan similarity >= 72. ' +
+            'Jika tidak ada yang mirip, kembalikan {"pairs": []}. ' +
+            'Gunakan bahasa Indonesia singkat untuk "reason".'
+        }
+      ];
+
+      for (let i = 0; i < group.length; i++) {
+        const f = group[i];
+        parts.push({
+          text: '#' + (i + 1) + ': ' + f.item.nama + ' (' + f.item.status + ')'
+        });
+        parts.push({
+          inline_data: { mime_type: f.mimeType, data: f.base64 }
+        });
+      }
+
+      const requestBody = {
+        contents: [{ parts: parts }],
+        generationConfig: {
+          temperature: 0.1,
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'OBJECT',
+            properties: {
+              pairs: {
+                type: 'ARRAY',
+                items: {
+                  type: 'OBJECT',
+                  properties: {
+                    indexA: { type: 'INTEGER' },
+                    indexB: { type: 'INTEGER' },
+                    similarity: { type: 'INTEGER' },
+                    reason: { type: 'STRING' }
+                  },
+                  required: ['indexA', 'indexB', 'similarity', 'reason']
+                }
+              }
+            },
+            required: ['pairs']
+          }
+        }
+      };
+
+      try {
+        const parsed = callGeminiJson_(model, apiKey, requestBody);
+        if (parsed && Array.isArray(parsed.pairs)) {
+          aiUsed = true;
+          parsed.pairs.forEach(function (p) {
+            const idxA = parseInt(p.indexA, 10) - 1;
+            const idxB = parseInt(p.indexB, 10) - 1;
+            const sim = Number(p.similarity) || 0;
+            if (idxA >= 0 && idxA < group.length && idxB >= 0 && idxB < group.length && idxA !== idxB && sim >= 72) {
+              addPair_(group[idxA].item, group[idxB].item, sim, p.reason);
+            }
+          });
+        }
+      } catch (e) {
+        // Lanjut ke kategori berikutnya tanpa membatalkan hasil yang sudah ditemukan.
+      }
+    });
+  }
+
+  const pairs = Object.keys(pairsByKey)
+    .map(function (k) { return pairsByKey[k]; })
+    .sort(function (a, b) { return b.similarity - a.similarity; });
+
+  return jsonResponse_({
+    ok: true,
+    pairs: pairs,
+    scannedCount: fetched.length,
+    aiUsed: aiUsed
+  });
+}
+
+function callGeminiJson_(model, apiKey, requestBody) {
+  const url =
+    'https://generativelanguage.googleapis.com/v1beta/models/' +
+    encodeURIComponent(model) +
+    ':generateContent?key=' +
+    encodeURIComponent(apiKey);
+
+  const response = UrlFetchApp.fetch(url, {
+    method: 'post',
+    contentType: 'application/json',
+    payload: JSON.stringify(requestBody),
+    muteHttpExceptions: true
+  });
+
+  if (response.getResponseCode() >= 400) {
+    return null;
+  }
+
+  const envelope = JSON.parse(response.getContentText() || '{}');
+  const candidate = envelope && envelope.candidates && envelope.candidates[0];
+  const parts = candidate && candidate.content && candidate.content.parts;
+  const rawText = parts && parts[0] && parts[0].text ? String(parts[0].text).trim() : '';
+  if (!rawText) return null;
+
+  const cleaned = rawText
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/, '')
+    .trim();
+
+  return JSON.parse(cleaned);
+}
+
+function getAllSheetItems_() {
+  const sheet = getTargetSheet_();
+  const lastRow = sheet.getLastRow();
+  const lastCol = sheet.getLastColumn();
+  if (lastRow < 2 || lastCol < 1) return [];
+
+  const values = sheet.getRange(1, 1, lastRow, lastCol).getValues();
+  const map = buildHeaderMap_(values[0]);
+  if (map.nama === -1) return [];
+
+  const items = [];
+  for (let i = 1; i < values.length; i++) {
+    const rowData = values[i];
+    const nama = cellToString_(rowData, map.nama);
+    if (!nama) continue;
+
+    items.push({
+      row: i + 1,
+      nama: nama,
+      jenis: cellToString_(rowData, map.jenis),
+      hargaJual: cellToString_(rowData, map.hargaJual),
+      foto: normalizeFotoUrl_(cellToString_(rowData, map.foto)),
+      status: normalizeStatus_(cellToString_(rowData, map.status)),
+      fotoHash: cellToString_(rowData, map.fotoHash)
+    });
+  }
+  return items;
+}
+
+function extractDriveFileId_(url) {
+  const s = String(url || '').trim();
+  if (!s) return '';
+  const m1 = s.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/i);
+  if (m1) return m1[1];
+  const m2 = s.match(/drive\.google\.com\/(?:open|uc|thumbnail)\?(?:[^#]*&)?id=([a-zA-Z0-9_-]+)/i);
+  if (m2) return m2[1];
+  return '';
+}
+
+function toSmallThumbnailUrl_(url) {
+  const s = String(url || '').trim();
+  if (!s) return '';
+  const id = extractDriveFileId_(s);
+  if (id) {
+    return 'https://drive.google.com/thumbnail?id=' + id + '&sz=w200';
+  }
+  if (/^https?:\/\//i.test(s)) {
+    return s;
+  }
+  return '';
+}
+
+function fetchThumbnailsBatch_(items) {
+  const requests = [];
+  const validItems = [];
+
+  for (let i = 0; i < items.length; i++) {
+    const thumbUrl = toSmallThumbnailUrl_(items[i].foto);
+    if (!thumbUrl) continue;
+    validItems.push(items[i]);
+    requests.push({
+      url: thumbUrl,
+      method: 'get',
+      muteHttpExceptions: true,
+      followRedirects: true
+    });
+  }
+
+  if (requests.length === 0) return [];
+
+  let responses;
+  try {
+    responses = UrlFetchApp.fetchAll(requests);
+  } catch (e) {
+    return [];
+  }
+
+  const results = [];
+  const maxBytes = 600 * 1024;
+
+  for (let i = 0; i < responses.length; i++) {
+    try {
+      const resp = responses[i];
+      if (!resp || resp.getResponseCode() !== 200) continue;
+
+      const blob = resp.getBlob();
+      const contentType = String(blob.getContentType() || '').toLowerCase();
+      if (contentType.indexOf('image/') !== 0) continue;
+
+      const bytes = blob.getBytes();
+      if (!bytes || bytes.length === 0 || bytes.length > maxBytes) continue;
+
+      results.push({
+        item: validItems[i],
+        mimeType: contentType.split(';')[0].trim(),
+        base64: Utilities.base64Encode(bytes),
+        byteHash: sha256HexBytes_(bytes)
+      });
+    } catch (e) {
+      // Lewati thumbnail yang gagal dibaca agar tidak menggagalkan batch.
+    }
+  }
+
+  return results;
+}
+
+function sha256HexBytes_(bytes) {
+  const digest = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, bytes);
+  let hex = '';
+  for (let i = 0; i < digest.length; i++) {
+    const b = (digest[i] + 256) % 256;
+    hex += (b < 16 ? '0' : '') + b.toString(16);
+  }
+  return hex;
+}
+
+function compareFotoHashesServer_(sigA, sigB) {
+  const a = String(sigA || '').trim().split(':');
+  const b = String(sigB || '').trim().split(':');
+  if (a.length < 2 || b.length < 2 || a[0] !== 'v1' || b[0] !== 'v1') return null;
+  if (a[1].length !== 16 || b[1].length !== 16) return null;
+
+  let hamming = 0;
+  for (let i = 0; i < 16; i++) {
+    const diff = parseInt(a[1][i], 16) ^ parseInt(b[1][i], 16);
+    if (isNaN(diff)) return null;
+    let x = diff;
+    while (x > 0) {
+      hamming += x & 1;
+      x >>= 1;
+    }
+  }
+
+  const dhashSim = (1 - hamming / 64) * 100;
+  if (a.length >= 3 && b.length >= 3 && a[2].length === 54 && b[2].length === 54) {
+    let totalDiff = 0;
+    const channels = 27;
+    for (let i = 0; i < channels; i++) {
+      const ca = parseInt(a[2].substr(i * 2, 2), 16);
+      const cb = parseInt(b[2].substr(i * 2, 2), 16);
+      if (isNaN(ca) || isNaN(cb)) {
+        return { similarity: Math.round(dhashSim), hamming: hamming };
+      }
+      totalDiff += Math.abs(ca - cb);
+    }
+    const colorSim = (1 - totalDiff / (channels * 255)) * 100;
+    return { similarity: Math.round(dhashSim * 0.7 + colorSim * 0.3), hamming: hamming };
+  }
+
+  return { similarity: Math.round(dhashSim), hamming: hamming };
+}
+
 /* ==================== HELPER SHEET, DRIVE & UTIL ==================== */
 
 function getTargetSheet_() {
@@ -507,6 +1251,14 @@ function ensureHeaders_(sheet) {
   return sheet.getRange(1, 1, 1, lastCol).getValues()[0];
 }
 
+function ensureFotoHashColumn_(sheet, headers, map) {
+  if (map.fotoHash !== -1) return;
+  const newColIdx = headers.length;
+  sheet.getRange(1, newColIdx + 1).setValue('Foto Hash');
+  headers.push('Foto Hash');
+  map.fotoHash = newColIdx;
+}
+
 function buildHeaderMap_(headers) {
   const normalized = headers.map(function (h) {
     return String(h || '')
@@ -521,7 +1273,8 @@ function buildHeaderMap_(headers) {
     hargaJual: -1,
     foto: -1,
     status: -1,
-    tanggal: -1
+    tanggal: -1,
+    fotoHash: -1
   };
 
   Object.keys(HEADER_ALIASES).forEach(function (field) {
