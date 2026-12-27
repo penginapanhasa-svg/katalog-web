@@ -51,6 +51,14 @@ Saat admin memilih/memotret foto di form **Tambah Barang Baru** (`admin.html`), 
    - `GEMINI_MODEL` *(opsional)* — model Gemini yang digunakan (default: `gemini-3.5-flash-lite`).
 4. Klik **Save script properties**. Fitur sugesti AI langsung aktif saat admin memilih foto di `admin.html` (pastikan `apps-script/Code.gs` terbaru sudah di-deploy sebagai *New version*).
 
+## Informasi / Keterangan Barang (Opsional)
+
+Saat menambah atau mengedit barang di `admin.html`, admin dapat mengisi kolom opsional **Informasi / Keterangan Barang** (misalnya merek, kondisi, kelengkapan, atau minus):
+
+- **Google Sheets**: otomatis disimpan pada kolom **`Informasi Barang`** (dibuat otomatis di kolom paling kanan saat pertama kali ada barang yang menyimpan informasi tanpa menggeser kolom lama) atau langsung memetakan header yang sudah ada seperti `Informasi`, `Keterangan`, `Deskripsi`, `Catatan`, `Detail`, atau `Kondisi` (header seperti `Keterangan Status` tetap dipetakan sebagai `Status`).
+- **Analisa AI Gemini**: ikut dikirim ke backend saat analisa foto berlangsung (atau melalui tombol **✨ Analisa Ulang dengan Info**) agar sugesti nama, kategori, estimasi harga, dan penjelasan lebih akurat.
+- **Katalog Publik (`index.html`)**: ditampilkan secara ringkas (maksimal 2 baris) di kartu barang, ditampilkan lengkap di modal perbesar foto, serta ikut terindeks dalam kotak pencarian.
+
 ## Deteksi Foto Mirip / Duplikat
 
 Untuk mencegah barang yang sama terinput 2 kali, tersedia dua lapis pemeriksaan:

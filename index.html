@@ -311,6 +311,18 @@
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
+    .card-desc {
+      margin: 0 0 8px 0;
+      font-size: 0.78rem;
+      line-height: 1.4;
+      color: #7c6479;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: break-word;
+      cursor: pointer;
+    }
     .card-footer {
       margin-top: auto;
       display: flex;
@@ -435,6 +447,7 @@
       }
       .card { padding: 13px; }
       .card h3 { font-size: 1.05rem; }
+      .card-desc { font-size: 0.84rem; }
       .sold-text { font-size: 0.85rem; padding: 3px 8px; }
       .card-wa-btn { font-size: 0.9rem; padding: 9px 12px; }
     }
@@ -448,6 +461,7 @@
       z-index: 1000;
       background: rgba(15, 23, 42, 0.92);
       padding: calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
+      overflow-y: auto;
       flex-direction: column;
       align-items: center;
       justify-content: center;
@@ -474,7 +488,8 @@
     }
     .modal-img {
       max-width: 100%;
-      max-height: 70vh;
+      max-height: 60vh;
+      max-height: 60dvh;
       border-radius: 10px;
       border: 5px solid #ffffff;
       object-fit: contain;
@@ -485,7 +500,24 @@
       margin-top: 14px;
       text-align: center;
       color: #f8fafc;
-      max-width: 90%;
+      width: min(100%, 480px);
+      max-width: 100%;
+    }
+    .modal-desc {
+      display: none;
+      margin: 8px auto 0;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #f1f5f9;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      text-align: left;
+      white-space: pre-line;
+      word-break: break-word;
+      max-height: 24dvh;
+      overflow-y: auto;
     }
     .modal-title {
       font-size: 1.05rem;
@@ -598,6 +630,7 @@
       <div>
         <span id="modalSold" class="modal-sold" style="display:none;">Terjual</span>
       </div>
+      <div id="modalDesc" class="modal-desc"></div>
       <a id="modalWaBtn" class="modal-wa-btn" href="#" target="_blank" rel="noopener" style="display:none;">
         💬 Tanya Barang Ini via WA
       </a>
@@ -668,7 +701,8 @@
       const filtered = allItems.filter(item => {
         const isSold = String(item.status || '').trim().toLowerCase() === 'terjual';
         const nama = String(item.nama || '').toLowerCase();
-        const namaMatch = nama.includes(keyword);
+        const info = String(item.informasi || '').toLowerCase();
+        const namaMatch = nama.includes(keyword) || info.includes(keyword);
         const jenis = String(item.jenis || '').trim().toLowerCase();
         const isCarSeat = jenis.replace(/\s+/g, '') === 'carseat';
         const isBouncer = jenis.includes('bouncer') || nama.includes('bouncer');
@@ -705,6 +739,7 @@
 
       container.innerHTML = items.map((item, idx) => {
         const nama = escapeHtml(item.nama);
+        const info = String(item.informasi || '').trim();
         const foto = item.foto ? escapeHtml(item.foto) : '';
         const isSold = String(item.status || '').toLowerCase() === 'terjual';
         const waUrl = getWaItemUrl(item);
@@ -720,6 +755,7 @@
               : `<div class="no-img">Foto belum tersedia</div>`
             }
             <h3>${nama}</h3>
+            ${info ? `<p class="card-desc" onclick="openModal(${idx})" title="Lihat informasi lengkap">${escapeHtml(info)}</p>` : ''}
             <div class="card-footer">
               ${isSold ? `<span class="sold-text">Terjual</span>` : ''}
             </div>
@@ -734,19 +770,34 @@
 
     function openModal(idx) {
       const item = displayedItems[idx];
-      if (!item || !item.foto) return;
+      if (!item) return;
 
-      const highResFoto = item.foto.replace('&sz=w600', '&sz=w1200');
+      const infoText = String(item.informasi || '').trim();
+      if (!item.foto && !infoText) return;
+
       const isSold = String(item.status || '').toLowerCase() === 'terjual';
+      const modalImg = document.getElementById('modalImg');
 
-      document.getElementById('modalImg').src = highResFoto;
-      document.getElementById('modalImg').alt = item.nama || '';
+      if (item.foto) {
+        const highResFoto = item.foto.replace('&sz=w600', '&sz=w1200');
+        modalImg.src = highResFoto;
+        modalImg.alt = item.nama || '';
+        modalImg.style.display = '';
+      } else {
+        modalImg.src = '';
+        modalImg.alt = '';
+        modalImg.style.display = 'none';
+      }
 
       const titleEl = document.getElementById('modalTitle');
       titleEl.innerText = item.nama || '';
       titleEl.classList.toggle('sold-title', isSold);
 
       document.getElementById('modalSold').style.display = isSold ? 'inline-block' : 'none';
+
+      const descEl = document.getElementById('modalDesc');
+      descEl.textContent = infoText;
+      descEl.style.display = infoText ? 'block' : 'none';
 
       const modalWaBtn = document.getElementById('modalWaBtn');
       if (isSold) {
