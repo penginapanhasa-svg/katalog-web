@@ -36,12 +36,12 @@ const CONFIG = {
 };
 
 const HEADER_ALIASES = {
-  nama: ['nama', 'namabarang', 'barang', 'produk', 'namaproduk', 'judul', 'item'],
-  jenis: ['jenis', 'kategori', 'category', 'tipe', 'type'],
-  hargaJual: ['hargajual', 'harga', 'price', 'hargabarang'],
-  foto: ['foto', 'gambar', 'image', 'linkfoto', 'urlfoto', 'fotobarang', 'photo'],
-  status: ['status', 'keteranganstatus', 'ketersediaan', 'stok'],
-  tanggal: ['tanggal', 'tgl', 'date', 'createdat', 'waktu'],
+  nama: ['nama', 'namabarang', 'barang', 'produk', 'namaproduk', 'judul', 'item', 'namaitem'],
+  jenis: ['jenis', 'jenisbarang', 'kategori', 'kategoribarang', 'category', 'tipe', 'tipebarang', 'type', 'jenisproduk', 'kategoriproduk'],
+  hargaJual: ['hargajual', 'harga', 'price', 'hargabarang', 'hargapreloved', 'nominal'],
+  foto: ['foto', 'gambar', 'image', 'linkfoto', 'urlfoto', 'fotobarang', 'fotoproduk', 'photo', 'linkgambar', 'urlgambar', 'gambarbarang', 'gambarproduk', 'uploadfoto', 'uploadfotobarang', 'fotodrive', 'linkdrive', 'lampiran', 'dokumentasi', 'media', 'fotolink', 'photourl', 'imageurl'],
+  status: ['status', 'statusbarang', 'keteranganstatus', 'ketersediaan', 'stok', 'terjual'],
+  tanggal: ['tanggal', 'tgl', 'date', 'createdat', 'waktu', 'timestamp'],
   fotoHash: ['fotohash', 'hashfoto', 'imagehash', 'sidikjarifoto', 'hash']
 };
 
@@ -49,50 +49,11 @@ const DEFAULT_HEADERS = ['Nama Barang', 'Jenis', 'Harga Jual', 'Foto', 'Status']
 
 /**
  * HTTP GET: Mengembalikan array JSON seluruh barang dari Google Sheets.
- * Tetap kompatibel dengan index.html (menambahkan properti `row` untuk admin.html).
+ * Tetap kompatibel dengan index.html (menambahkan properti `row` dan `fotoHash` untuk admin.html).
  */
 function doGet(e) {
   try {
-    const sheet = getTargetSheet_();
-    const lastRow = sheet.getLastRow();
-    const lastCol = sheet.getLastColumn();
-
-    if (lastRow < 2 || lastCol < 1) {
-      return jsonResponse_([]);
-    }
-
-    const values = sheet.getRange(1, 1, lastRow, lastCol).getValues();
-    const headers = values[0];
-    const map = buildHeaderMap_(headers);
-
-    if (map.nama === -1) {
-      return jsonResponse_([]);
-    }
-
-    const items = [];
-    for (let i = 1; i < values.length; i++) {
-      const rowData = values[i];
-      const nama = cellToString_(rowData, map.nama);
-      if (!nama) continue;
-
-      const jenis = cellToString_(rowData, map.jenis);
-      const hargaJual = cellToString_(rowData, map.hargaJual);
-      const foto = normalizeFotoUrl_(cellToString_(rowData, map.foto));
-      const status = normalizeStatus_(cellToString_(rowData, map.status));
-      const fotoHash = cellToString_(rowData, map.fotoHash);
-
-      items.push({
-        row: i + 1,
-        nama: nama,
-        jenis: jenis,
-        hargaJual: hargaJual,
-        foto: foto,
-        status: status,
-        fotoHash: fotoHash
-      });
-    }
-
-    return jsonResponse_(items);
+    return jsonResponse_(getAllSheetItems_());
   } catch (err) {
     return jsonResponse_({
       ok: false,
@@ -1074,8 +1035,22 @@ function getAllSheetItems_() {
   const lastCol = sheet.getLastColumn();
   if (lastRow < 2 || lastCol < 1) return [];
 
-  const values = sheet.getRange(1, 1, lastRow, lastCol).getValues();
-  const map = buildHeaderMap_(values[0]);
+  const range = sheet.getRange(1, 1, lastRow, lastCol);
+  const values = range.getValues();
+  let formulas = [];
+  let richTexts = [];
+  try {
+    formulas = range.getFormulas();
+  } catch (e) {}
+  try {
+    richTexts = range.getRichTextValues();
+  } catch (e) {}
+
+  const map = buildHeaderMap_(values[0], {
+    values: values,
+    formulas: formulas,
+    richTexts: richTexts
+  });
   if (map.nama === -1) return [];
 
   const items = [];
@@ -1084,12 +1059,20 @@ function getAllSheetItems_() {
     const nama = cellToString_(rowData, map.nama);
     if (!nama) continue;
 
+    let foto = '';
+    if (map.foto !== -1) {
+      const rawVal = rowData[map.foto];
+      const formula = formulas[i] ? formulas[i][map.foto] : '';
+      const richText = richTexts[i] ? richTexts[i][map.foto] : null;
+      foto = extractFotoFromCell_(rawVal, formula, richText);
+    }
+
     items.push({
       row: i + 1,
       nama: nama,
       jenis: cellToString_(rowData, map.jenis),
       hargaJual: cellToString_(rowData, map.hargaJual),
-      foto: normalizeFotoUrl_(cellToString_(rowData, map.foto)),
+      foto: foto,
       status: normalizeStatus_(cellToString_(rowData, map.status)),
       fotoHash: cellToString_(rowData, map.fotoHash)
     });
@@ -1259,12 +1242,12 @@ function ensureFotoHashColumn_(sheet, headers, map) {
   map.fotoHash = newColIdx;
 }
 
-function buildHeaderMap_(headers) {
+function buildHeaderMap_(headers, sampleRows) {
   const normalized = headers.map(function (h) {
     return String(h || '')
       .trim()
       .toLowerCase()
-      .replace(/[\s_-]+/g, '');
+      .replace(/[^a-z0-9]+/g, '');
   });
 
   const map = {
@@ -1276,18 +1259,175 @@ function buildHeaderMap_(headers) {
     tanggal: -1,
     fotoHash: -1
   };
+  const usedCols = {};
 
+  function claim_(field, idx) {
+    map[field] = idx;
+    usedCols[idx] = true;
+  }
+
+  // Pass 1: exact match pada daftar alias yang diperluas
   Object.keys(HEADER_ALIASES).forEach(function (field) {
     const aliases = HEADER_ALIASES[field];
     for (let i = 0; i < normalized.length; i++) {
+      if (usedCols[i]) continue;
       if (aliases.indexOf(normalized[i]) !== -1) {
-        map[field] = i;
+        claim_(field, i);
         break;
       }
     }
   });
 
+  // Pass 2: substring fallback untuk kolom yang belum terpetakan
+  if (map.jenis === -1) {
+    for (let i = 0; i < normalized.length; i++) {
+      if (usedCols[i]) continue;
+      if (/(jenis|kategori|categ|tipe)/.test(normalized[i])) {
+        claim_('jenis', i);
+        break;
+      }
+    }
+  }
+
+  if (map.foto === -1) {
+    for (let i = 0; i < normalized.length; i++) {
+      if (usedCols[i]) continue;
+      const h = normalized[i];
+      if (h.indexOf('hash') !== -1) continue;
+      if (/(foto|gambar|photo|image|img|drive|pic|lampiran|dokumentasi)/.test(h)) {
+        claim_('foto', i);
+        break;
+      }
+    }
+  }
+
+  if (map.hargaJual === -1) {
+    for (let i = 0; i < normalized.length; i++) {
+      if (usedCols[i]) continue;
+      const h = normalized[i];
+      if (h.indexOf('hargajual') !== -1 || (h.indexOf('harga') !== -1 && h.indexOf('beli') === -1 && h.indexOf('modal') === -1)) {
+        claim_('hargaJual', i);
+        break;
+      }
+    }
+  }
+
+  if (map.status === -1) {
+    for (let i = 0; i < normalized.length; i++) {
+      if (usedCols[i]) continue;
+      if (normalized[i].indexOf('status') !== -1) {
+        claim_('status', i);
+        break;
+      }
+    }
+  }
+
+  // Pass 3: content-based fallback khusus kolom foto (nilai, formula, atau rich text link)
+  if (map.foto === -1 && sampleRows && Array.isArray(sampleRows.values)) {
+    const values = sampleRows.values;
+    const formulas = sampleRows.formulas || [];
+    const richTexts = sampleRows.richTexts || [];
+    const maxScan = Math.min(values.length, 26);
+
+    for (let col = 0; col < headers.length; col++) {
+      if (usedCols[col]) continue;
+      let found = false;
+
+      for (let r = 1; r < maxScan; r++) {
+        const valStr = values[r] && values[r][col] !== undefined && values[r][col] !== null
+          ? String(values[r][col])
+          : '';
+        const formStr = formulas[r] && formulas[r][col] ? String(formulas[r][col]) : '';
+        const rt = richTexts[r] && richTexts[r][col] ? richTexts[r][col] : null;
+        const rtUrl = extractRichTextLink_(rt);
+
+        if (
+          /(drive\.google\.com|googleusercontent\.com|=image\(|https?:\/\/)/i.test(valStr) ||
+          /(drive\.google\.com|googleusercontent\.com|=image\(|https?:\/\/)/i.test(formStr) ||
+          /(drive\.google\.com|googleusercontent\.com|https?:\/\/)/i.test(rtUrl)
+        ) {
+          found = true;
+          break;
+        }
+      }
+
+      if (found) {
+        claim_('foto', col);
+        break;
+      }
+    }
+  }
+
   return map;
+}
+
+function extractRichTextLink_(richText) {
+  if (!richText) return '';
+  try {
+    const direct = richText.getLinkUrl();
+    if (direct) return String(direct).trim();
+    const runs = richText.getRuns ? richText.getRuns() : [];
+    for (let i = 0; i < runs.length; i++) {
+      const link = runs[i].getLinkUrl ? runs[i].getLinkUrl() : '';
+      if (link) return String(link).trim();
+    }
+  } catch (e) {}
+  return '';
+}
+
+function extractFotoFromCell_(rawVal, formula, richText) {
+  // 1. Cek tautan rich text (hyperlink yang ditempel langsung pada sel)
+  const rtUrl = extractRichTextLink_(richText);
+  if (rtUrl) {
+    const normalizedRt = normalizeFotoUrl_(rtUrl);
+    if (normalizedRt) return normalizedRt;
+  }
+
+  // 2. Cek formula =HYPERLINK("...") atau =IMAGE("...")
+  const formStr = String(formula || '').trim();
+  if (formStr) {
+    const fMatch = formStr.match(/^=\s*(?:HYPERLINK|IMAGE)\s*\(\s*"([^"]+)"/i);
+    if (fMatch && fMatch[1]) {
+      const normalizedFormula = normalizeFotoUrl_(fMatch[1]);
+      if (normalizedFormula) return normalizedFormula;
+    }
+  }
+
+  // 3. Cek nilai teks biasa (URL, multi-URL Google Form, atau raw Drive ID)
+  return normalizeFotoUrl_(rawVal);
+}
+
+/**
+ * Jalankan manual dari editor Apps Script (tombol Run) untuk mengecek hasil pemetaan kolom.
+ */
+function debugHeaderMapping() {
+  const sheet = getTargetSheet_();
+  const lastRow = sheet.getLastRow();
+  const lastCol = sheet.getLastColumn();
+  if (lastRow < 1 || lastCol < 1) {
+    Logger.log('Sheet kosong.');
+    return;
+  }
+  const range = sheet.getRange(1, 1, Math.min(lastRow, 26), lastCol);
+  const values = range.getValues();
+  let formulas = [];
+  let richTexts = [];
+  try { formulas = range.getFormulas(); } catch (e) {}
+  try { richTexts = range.getRichTextValues(); } catch (e) {}
+
+  const map = buildHeaderMap_(values[0], {
+    values: values,
+    formulas: formulas,
+    richTexts: richTexts
+  });
+
+  Logger.log('Nama tab: ' + sheet.getName());
+  Logger.log('Header baris 1: ' + JSON.stringify(values[0]));
+  Logger.log('Hasil mapping (0-based index): ' + JSON.stringify(map));
+  if (values.length > 1 && map.foto !== -1) {
+    Logger.log('Contoh nilai kolom foto baris 2: ' + JSON.stringify(values[1][map.foto]));
+    Logger.log('Contoh formula kolom foto baris 2: ' + JSON.stringify(formulas[1] ? formulas[1][map.foto] : ''));
+  }
 }
 
 function cellToString_(rowData, idx) {
@@ -1306,22 +1446,29 @@ function normalizeStatus_(raw) {
 }
 
 function normalizeFotoUrl_(raw) {
-  const url = String(raw || '').trim();
-  if (!url) return '';
+  const text = String(raw || '').trim();
+  if (!text) return '';
 
-  // Ekstrak ID file jika berupa URL Google Drive share/view/open/uc/thumbnail.
-  const fileMatch = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/i);
+  // 1. Cari ID file Google Drive (termasuk teks multi-URL dipisah koma/spasi/newline)
+  const fileMatch = text.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/i);
   if (fileMatch) {
     return 'https://drive.google.com/thumbnail?id=' + fileMatch[1] + '&sz=w600';
   }
 
-  const idMatch = url.match(/drive\.google\.com\/(?:open|uc|thumbnail)\?(?:[^#]*&)?id=([a-zA-Z0-9_-]+)/i);
+  const idMatch = text.match(/drive\.google\.com\/(?:open|uc|thumbnail)\?(?:[^#\s,]*&)?id=([a-zA-Z0-9_-]+)/i);
   if (idMatch) {
     return 'https://drive.google.com/thumbnail?id=' + idMatch[1] + '&sz=w600';
   }
 
-  if (/^https?:\/\//i.test(url)) {
-    return url;
+  // 2. Cari URL http(s) pertama jika ada beberapa nilai dipisah koma/newline/spasi
+  const urlMatch = text.match(/https?:\/\/[^\s,"'>]+/i);
+  if (urlMatch) {
+    return urlMatch[0];
+  }
+
+  // 3. Tangani ID file Google Drive mentah (20-60 karakter alfanumerik/_/- berisi huruf dan angka)
+  if (/^[a-zA-Z0-9_-]{20,60}$/.test(text) && /[a-zA-Z]/.test(text) && /[0-9]/.test(text)) {
+    return 'https://drive.google.com/thumbnail?id=' + text + '&sz=w600';
   }
 
   return '';
