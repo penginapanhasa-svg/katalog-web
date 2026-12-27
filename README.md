@@ -48,7 +48,7 @@ Saat admin memilih/memotret foto di form **Tambah Barang Baru** (`admin.html`), 
 2. Di editor Google Apps Script, buka **Project Settings** (ikon gerigi di kiri) → **Script Properties** → **Add script property**.
 3. Tambahkan properti berikut:
    - `GEMINI_API_KEY` — API Key Gemini Anda.
-   - `GEMINI_MODEL` *(opsional)* — model Gemini yang digunakan (default: `gemini-2.5-flash`).
+   - `GEMINI_MODEL` *(opsional)* — model Gemini yang digunakan (default: `gemini-3.5-flash-lite`).
 4. Klik **Save script properties**. Fitur sugesti AI langsung aktif saat admin memilih foto di `admin.html` (pastikan `apps-script/Code.gs` terbaru sudah di-deploy sebagai *New version*).
 
 ## Deteksi Foto Mirip / Duplikat

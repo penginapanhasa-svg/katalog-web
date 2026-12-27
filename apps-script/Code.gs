@@ -32,16 +32,17 @@ const CONFIG = {
   SESSION_TTL_SECONDS: 21600,
 
   // Model Google Gemini default untuk analisa foto & sugesti harga (API key di Script Properties: GEMINI_API_KEY).
-  GEMINI_MODEL: 'gemini-2.5-flash'
+  GEMINI_MODEL: 'gemini-3.5-flash-lite'
 };
 
 const HEADER_ALIASES = {
+  idBarang: ['idbarang', 'id', 'kode', 'kodebarang'],
   nama: ['nama', 'namabarang', 'barang', 'produk', 'namaproduk', 'judul', 'item', 'namaitem'],
   jenis: ['jenis', 'jenisbarang', 'kategori', 'kategoribarang', 'category', 'tipe', 'tipebarang', 'type', 'jenisproduk', 'kategoriproduk'],
   hargaJual: ['hargajual', 'harga', 'price', 'hargabarang', 'hargapreloved', 'nominal'],
-  foto: ['foto', 'gambar', 'image', 'linkfoto', 'urlfoto', 'fotobarang', 'fotoproduk', 'photo', 'linkgambar', 'urlgambar', 'gambarbarang', 'gambarproduk', 'uploadfoto', 'uploadfotobarang', 'fotodrive', 'linkdrive', 'lampiran', 'dokumentasi', 'media', 'fotolink', 'photourl', 'imageurl'],
+  foto: ['fotoutama', 'foto', 'gambar', 'image', 'linkfoto', 'urlfoto', 'fotobarang', 'fotoproduk', 'photo', 'linkgambar', 'urlgambar', 'gambarbarang', 'gambarproduk', 'uploadfoto', 'uploadfotobarang', 'fotodrive', 'linkdrive', 'lampiran', 'dokumentasi', 'media', 'fotolink', 'photourl', 'imageurl'],
   status: ['status', 'statusbarang', 'keteranganstatus', 'ketersediaan', 'stok', 'terjual'],
-  tanggal: ['tanggal', 'tgl', 'date', 'createdat', 'waktu', 'timestamp'],
+  tanggal: ['tanggalinput', 'tglinput', 'tanggal', 'tgl', 'date', 'createdat', 'waktu', 'timestamp'],
   fotoHash: ['fotohash', 'hashfoto', 'imagehash', 'sidikjarifoto', 'hash']
 };
 
@@ -252,12 +253,15 @@ function handleAdd_(payload) {
     }
 
     const rowValues = new Array(headers.length).fill('');
+    if (map.idBarang !== -1) rowValues[map.idBarang] = Utilities.getUuid().replace(/-/g, '').slice(0, 8);
     rowValues[map.nama] = nama;
     if (map.jenis !== -1) rowValues[map.jenis] = jenis;
     if (map.hargaJual !== -1) rowValues[map.hargaJual] = hargaJual;
     if (map.foto !== -1) rowValues[map.foto] = fotoUrl;
     if (map.status !== -1) rowValues[map.status] = status;
-    if (map.tanggal !== -1) rowValues[map.tanggal] = new Date();
+    if (map.tanggal !== -1) {
+      rowValues[map.tanggal] = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
+    }
     if (map.fotoHash !== -1 && fotoHash) rowValues[map.fotoHash] = fotoHash;
 
     sheet.appendRow(rowValues);
@@ -1037,8 +1041,12 @@ function getAllSheetItems_() {
 
   const range = sheet.getRange(1, 1, lastRow, lastCol);
   const values = range.getValues();
+  let displayValues = [];
   let formulas = [];
   let richTexts = [];
+  try {
+    displayValues = range.getDisplayValues();
+  } catch (e) {}
   try {
     formulas = range.getFormulas();
   } catch (e) {}
@@ -1053,9 +1061,11 @@ function getAllSheetItems_() {
   });
   if (map.nama === -1) return [];
 
+  const folderMapCache = {};
   const items = [];
   for (let i = 1; i < values.length; i++) {
     const rowData = values[i];
+    const displayRow = displayValues[i] || rowData;
     const nama = cellToString_(rowData, map.nama);
     if (!nama) continue;
 
@@ -1064,14 +1074,16 @@ function getAllSheetItems_() {
       const rawVal = rowData[map.foto];
       const formula = formulas[i] ? formulas[i][map.foto] : '';
       const richText = richTexts[i] ? richTexts[i][map.foto] : null;
-      foto = extractFotoFromCell_(rawVal, formula, richText);
+      foto = extractFotoFromCell_(rawVal, formula, richText, folderMapCache);
     }
+
+    const hargaFormatted = cellToString_(displayRow, map.hargaJual) || cellToString_(rowData, map.hargaJual);
 
     items.push({
       row: i + 1,
       nama: nama,
       jenis: cellToString_(rowData, map.jenis),
-      hargaJual: cellToString_(rowData, map.hargaJual),
+      hargaJual: hargaFormatted,
       foto: foto,
       status: normalizeStatus_(cellToString_(rowData, map.status)),
       fotoHash: cellToString_(rowData, map.fotoHash)
@@ -1251,6 +1263,7 @@ function buildHeaderMap_(headers, sampleRows) {
   });
 
   const map = {
+    idBarang: -1,
     nama: -1,
     jenis: -1,
     hargaJual: -1,
@@ -1375,7 +1388,7 @@ function extractRichTextLink_(richText) {
   return '';
 }
 
-function extractFotoFromCell_(rawVal, formula, richText) {
+function extractFotoFromCell_(rawVal, formula, richText, folderMapCache) {
   // 1. Cek tautan rich text (hyperlink yang ditempel langsung pada sel)
   const rtUrl = extractRichTextLink_(richText);
   if (rtUrl) {
@@ -1394,7 +1407,158 @@ function extractFotoFromCell_(rawVal, formula, richText) {
   }
 
   // 3. Cek nilai teks biasa (URL, multi-URL Google Form, atau raw Drive ID)
-  return normalizeFotoUrl_(rawVal);
+  const direct = normalizeFotoUrl_(rawVal);
+  if (direct) return direct;
+
+  // 4. Tangani path relatif AppSheet (contoh: "Data_Barang_Images/BRG-003.Foto_Utama.084945.jpg")
+  const rawStr = String(rawVal || '').trim();
+  if (isRelativeImagePath_(rawStr)) {
+    return resolveRelativeFotoPath_(rawStr, folderMapCache || {});
+  }
+
+  return '';
+}
+
+function isRelativeImagePath_(raw) {
+  const text = String(raw || '').trim();
+  if (!text || /^https?:\/\//i.test(text)) return false;
+  return /(?:^|[\/\\])[^\/\\]+\.(?:jpe?g|png|webp|gif|heic)$/i.test(text);
+}
+
+function resolveRelativeFotoPath_(rawPath, inMemoryCache) {
+  const cleaned = String(rawPath || '').trim().replace(/\\/g, '/').replace(/^\/+/, '');
+  if (!cleaned) return '';
+
+  const parts = cleaned.split('/').filter(Boolean);
+  const fileName = parts[parts.length - 1];
+  const folderName = parts.length >= 2 ? parts[parts.length - 2] : '';
+  if (!fileName) return '';
+
+  let fileId = '';
+  if (folderName) {
+    const fileMap = getFolderFileIdMap_(folderName, inMemoryCache);
+    fileId = fileMap[fileName] || fileMap[fileName.toLowerCase()] || '';
+  }
+
+  // Fallback pencarian langsung berdasarkan nama file jika tidak ketemu di map folder
+  if (!fileId) {
+    const cache = CacheService.getScriptCache();
+    const singleKey = 'file_id_' + fileName.toLowerCase().slice(0, 120);
+    const cachedId = cache.get(singleKey);
+    if (cachedId) {
+      fileId = cachedId;
+    } else {
+      try {
+        const files = DriveApp.getFilesByName(fileName);
+        if (files.hasNext()) {
+          const file = files.next();
+          fileId = file.getId();
+          try {
+            if (file.getSharingAccess() === DriveApp.Access.PRIVATE) {
+              file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+            }
+          } catch (shareErr) {}
+          try {
+            cache.put(singleKey, fileId, 600);
+          } catch (cacheErr) {}
+        }
+      } catch (e) {}
+    }
+  }
+
+  if (!fileId) return '';
+  return 'https://drive.google.com/thumbnail?id=' + fileId + '&sz=w600';
+}
+
+function getFolderFileIdMap_(folderName, inMemoryCache) {
+  if (inMemoryCache && inMemoryCache[folderName]) {
+    return inMemoryCache[folderName];
+  }
+
+  const cache = CacheService.getScriptCache();
+  const cacheKey = 'folder_map_' + folderName.toLowerCase().replace(/[^a-z0-9_-]+/g, '_').slice(0, 120);
+  try {
+    const cachedJson = cache.get(cacheKey);
+    if (cachedJson) {
+      const parsed = JSON.parse(cachedJson);
+      if (parsed && typeof parsed === 'object') {
+        if (inMemoryCache) inMemoryCache[folderName] = parsed;
+        return parsed;
+      }
+    }
+  } catch (e) {}
+
+  const folders = [];
+  const seenFolderIds = {};
+
+  function pushFolder_(folder) {
+    try {
+      const id = folder.getId();
+      if (!seenFolderIds[id]) {
+        seenFolderIds[id] = true;
+        folders.push(folder);
+      }
+    } catch (e) {}
+  }
+
+  // 1. Cari folder di dalam folder induk spreadsheet aktif terlebih dahulu
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    if (ss) {
+      const parents = DriveApp.getFileById(ss.getId()).getParents();
+      while (parents.hasNext()) {
+        const parent = parents.next();
+        const children = parent.getFoldersByName(folderName);
+        while (children.hasNext()) {
+          pushFolder_(children.next());
+        }
+      }
+    }
+  } catch (e) {}
+
+  // 2. Fallback: cari di seluruh Google Drive jika belum ditemukan
+  if (folders.length === 0) {
+    try {
+      const globalFolders = DriveApp.getFoldersByName(folderName);
+      while (globalFolders.hasNext()) {
+        pushFolder_(globalFolders.next());
+      }
+    } catch (e) {}
+  }
+
+  const fileMap = {};
+  for (let i = 0; i < folders.length; i++) {
+    const folder = folders[i];
+    try {
+      if (folder.getSharingAccess() === DriveApp.Access.PRIVATE) {
+        folder.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+      }
+    } catch (shareErr) {}
+
+    try {
+      const files = folder.getFiles();
+      while (files.hasNext()) {
+        const file = files.next();
+        const name = file.getName();
+        const id = file.getId();
+        if (!fileMap[name]) fileMap[name] = id;
+        const lowerName = name.toLowerCase();
+        if (!fileMap[lowerName]) fileMap[lowerName] = id;
+      }
+    } catch (e) {}
+  }
+
+  if (Object.keys(fileMap).length > 0) {
+    try {
+      const serialized = JSON.stringify(fileMap);
+      if (serialized.length < 95000) {
+        cache.put(cacheKey, serialized, 600);
+      }
+    } catch (e) {}
+  }
+
+  if (inMemoryCache) inMemoryCache[folderName] = fileMap;
+  return fileMap;
 }
 
 /**
@@ -1425,8 +1589,13 @@ function debugHeaderMapping() {
   Logger.log('Header baris 1: ' + JSON.stringify(values[0]));
   Logger.log('Hasil mapping (0-based index): ' + JSON.stringify(map));
   if (values.length > 1 && map.foto !== -1) {
-    Logger.log('Contoh nilai kolom foto baris 2: ' + JSON.stringify(values[1][map.foto]));
-    Logger.log('Contoh formula kolom foto baris 2: ' + JSON.stringify(formulas[1] ? formulas[1][map.foto] : ''));
+    const rawSample = values[1][map.foto];
+    const formSample = formulas[1] ? formulas[1][map.foto] : '';
+    const rtSample = richTexts[1] ? richTexts[1][map.foto] : null;
+    const resolved = extractFotoFromCell_(rawSample, formSample, rtSample, {});
+    Logger.log('Contoh nilai kolom foto baris 2: ' + JSON.stringify(rawSample));
+    Logger.log('Contoh formula kolom foto baris 2: ' + JSON.stringify(formSample));
+    Logger.log('Hasil resolve URL foto baris 2: ' + JSON.stringify(resolved));
   }
 }
 
