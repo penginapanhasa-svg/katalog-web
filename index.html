@@ -375,14 +375,21 @@
       color: #d1d5db;
     }
 
+    .shop-actions {
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
     .shop-chat-btn {
       flex: 0 0 auto;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 5px;
-      min-height: 38px;
-      padding: 0 13px;
+      min-height: 34px;
+      padding: 0 11px;
       border-radius: 8px;
       border: 1.5px solid var(--primary);
       background: #ffffff;
@@ -390,10 +397,32 @@
       text-decoration: none;
       font-size: 0.82rem;
       font-weight: 700;
+      white-space: nowrap;
     }
 
     .shop-chat-btn:active {
       background: var(--primary-soft);
+    }
+
+    .shop-promo-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 30px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid #ffd5bd;
+      background: #fff6ee;
+      color: #c2410c;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .shop-promo-btn:active {
+      background: #ffead8;
     }
 
     .rek-strip {
@@ -409,305 +438,6 @@
 
     .rek-strip strong {
       color: #5a380c;
-    }
-
-    /* Promo Story Showcase */
-    .promo-section {
-      background: linear-gradient(135deg, #fffdf4 0%, #fff6f0 55%, #eef8ff 100%);
-      border-bottom: 1px solid #f4e4d7;
-      padding: 12px 12px 10px;
-    }
-
-    .promo-section.is-searching {
-      display: none;
-    }
-
-    .promo-mobile-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-
-    .promo-mobile-text {
-      min-width: 0;
-      flex: 1;
-    }
-
-    .promo-mobile-title {
-      margin: 0;
-      font-size: 0.9rem;
-      font-weight: 800;
-      color: #142546;
-      line-height: 1.25;
-    }
-
-    .promo-mobile-sub {
-      margin: 2px 0 0;
-      font-size: 0.74rem;
-      font-weight: 600;
-      color: #5b6b82;
-    }
-
-    .promo-mobile-cta {
-      flex: 0 0 auto;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      min-height: 34px;
-      padding: 0 11px;
-      border-radius: 999px;
-      background: var(--wa);
-      color: #ffffff;
-      text-decoration: none;
-      font-size: 0.76rem;
-      font-weight: 800;
-      box-shadow: 0 3px 10px rgba(31, 170, 89, 0.24);
-      white-space: nowrap;
-    }
-
-    .promo-mobile-cta:active {
-      background: var(--wa-dark);
-    }
-
-    .promo-intro {
-      display: none;
-    }
-
-    .promo-pill-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: #fff0e6;
-      border: 1px solid #ffd5bd;
-      color: #c2410c;
-      font-size: 0.74rem;
-      font-weight: 800;
-      letter-spacing: 0.02em;
-      width: fit-content;
-    }
-
-    .promo-heading {
-      margin: 10px 0 6px;
-      font-size: 1.32rem;
-      font-weight: 900;
-      line-height: 1.22;
-      color: #142546;
-    }
-
-    .promo-desc {
-      margin: 0;
-      font-size: 0.86rem;
-      line-height: 1.5;
-      color: #475569;
-    }
-
-    .promo-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 12px;
-    }
-
-    .promo-chip {
-      display: inline-flex;
-      align-items: center;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.74rem;
-      font-weight: 800;
-    }
-
-    .promo-chip-yellow {
-      background: #fef3c7;
-      color: #92400e;
-      border: 1px solid #fde68a;
-    }
-
-    .promo-chip-orange {
-      background: #ffedd5;
-      color: #9a3412;
-      border: 1px solid #fed7aa;
-    }
-
-    .promo-chip-pink {
-      background: #fce7f3;
-      color: #9d174d;
-      border: 1px solid #fbcfe8;
-    }
-
-    .promo-intro-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 14px;
-    }
-
-    .promo-cta-wa {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      min-height: 40px;
-      padding: 0 15px;
-      border-radius: 10px;
-      background: var(--wa);
-      color: #ffffff;
-      text-decoration: none;
-      font-size: 0.84rem;
-      font-weight: 800;
-      box-shadow: 0 4px 12px rgba(31, 170, 89, 0.24);
-    }
-
-    .promo-cta-wa:hover {
-      background: var(--wa-dark);
-    }
-
-    .promo-cta-soft {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      min-height: 40px;
-      padding: 0 14px;
-      border-radius: 10px;
-      border: 1.5px solid #cbd5e1;
-      background: rgba(255, 255, 255, 0.9);
-      color: #142546;
-      font-size: 0.84rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .promo-cta-soft:hover {
-      border-color: var(--primary);
-      color: var(--primary);
-    }
-
-    .promo-track {
-      display: flex;
-      gap: 10px;
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
-      padding: 2px 2px 6px;
-    }
-
-    .promo-track::-webkit-scrollbar {
-      display: none;
-    }
-
-    .promo-card {
-      flex: 0 0 clamp(154px, 44vw, 186px);
-      scroll-snap-align: start;
-      padding: 0;
-      margin: 0;
-      border-radius: 14px;
-      border: 1px solid rgba(20, 37, 70, 0.08);
-      background: #ffffff;
-      overflow: hidden;
-      text-align: left;
-      cursor: pointer;
-      box-shadow: 0 6px 16px rgba(20, 37, 70, 0.09);
-      display: flex;
-      flex-direction: column;
-      transition: transform 0.18s ease, box-shadow 0.18s ease;
-    }
-
-    .promo-card:active {
-      transform: scale(0.98);
-    }
-
-    @media (hover: hover) {
-      .promo-card:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 10px 24px rgba(20, 37, 70, 0.14);
-      }
-    }
-
-    .promo-thumb-wrap {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 768 / 1376;
-      overflow: hidden;
-      background: #fffbef;
-    }
-
-    .promo-thumb-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .promo-step-pill {
-      position: absolute;
-      top: 7px;
-      left: 7px;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: rgba(20, 37, 70, 0.72);
-      color: #ffffff;
-      font-size: 0.66rem;
-      font-weight: 800;
-      letter-spacing: 0.02em;
-    }
-
-    .promo-zoom-pill {
-      position: absolute;
-      top: 7px;
-      right: 7px;
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.9);
-      color: #142546;
-      font-size: 0.72rem;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
-    }
-
-    .promo-caption {
-      padding: 7px 9px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      color: #142546;
-      background: #ffffff;
-      border-top: 1px solid #f1ede8;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .promo-dots {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      margin-top: 6px;
-    }
-
-    .promo-dot {
-      width: 7px;
-      height: 7px;
-      padding: 0;
-      border: none;
-      border-radius: 999px;
-      background: #d8c8bc;
-      cursor: pointer;
-      transition: width 0.2s ease, background 0.2s ease;
-    }
-
-    .promo-dot.active {
-      width: 18px;
-      background: var(--primary);
     }
 
     /* Shopee Sort & Result Bar */
@@ -1681,6 +1411,23 @@
       background: var(--wa-dark);
     }
 
+    .promo-dismiss-btn {
+      flex: 0 0 auto;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .promo-dismiss-btn:active {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
     /* Floating Back-to-Top Button */
     .back-to-top {
       position: fixed;
@@ -1768,12 +1515,21 @@
         flex: 0 0 64px;
       }
 
-      .promo-section {
-        margin-top: 12px;
-        border-radius: 14px;
-        border: 1px solid #f4e4d7;
-        box-shadow: 0 4px 16px rgba(20, 37, 70, 0.06);
-        padding: 16px 18px;
+      .shop-actions {
+        flex-direction: row;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .shop-chat-btn {
+        min-height: 38px;
+        padding: 0 13px;
+      }
+
+      .shop-promo-btn {
+        min-height: 38px;
+        padding: 0 12px;
+        font-size: 0.82rem;
       }
 
       .sort-bar {
@@ -1831,38 +1587,6 @@
       }
     }
 
-    @media (min-width: 768px) {
-      .promo-layout {
-        display: grid;
-        grid-template-columns: minmax(250px, 0.95fr) minmax(0, 1.55fr);
-        gap: 18px;
-        align-items: center;
-      }
-
-      .promo-mobile-head,
-      .promo-dots {
-        display: none;
-      }
-
-      .promo-intro {
-        display: flex;
-        flex-direction: column;
-      }
-
-      .promo-track {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 12px;
-        overflow: visible;
-        padding: 0;
-      }
-
-      .promo-card {
-        flex: none;
-        width: 100%;
-      }
-    }
-
     @media (prefers-reduced-motion: reduce) {
       .skeleton-img,
       .skeleton-line,
@@ -1870,7 +1594,6 @@
       .img-wrap img,
       .fav-btn.pop,
       .card,
-      .promo-card,
       .promo-modal,
       .promo-lightbox,
       .modal-backdrop,
@@ -1945,88 +1668,18 @@
             <span>📍 Pontianak &amp; Sekitarnya</span>
           </p>
         </div>
-        <a
-          class="shop-chat-btn"
-          href="https://wa.me/6282251687375?text=Halo%20Admin%2C%20saya%20mau%20tanya%20barang%20di%20Katalog%20Gudang%20Preloved"
-          target="_blank"
-          rel="noopener"
-        >💬 Chat</a>
+        <div class="shop-actions">
+          <a
+            class="shop-chat-btn"
+            href="https://wa.me/6282251687375?text=Halo%20Admin%2C%20saya%20mau%20tanya%20barang%20di%20Katalog%20Gudang%20Preloved"
+            target="_blank"
+            rel="noopener"
+          >💬 Chat</a>
+          <button type="button" id="openPromoBtn" class="shop-promo-btn" aria-label="Lihat info dan poster titip jual">📢 Titip Jual</button>
+        </div>
       </div>
       <div class="rek-strip">
         💳 Rekening Bersama resmi hanya pada <strong>**** **** *** 534</strong> a.n. <strong>Novie Rahmawati</strong>
-      </div>
-    </section>
-
-    <!-- Promo Story Showcase -->
-    <section id="promoSection" class="promo-section" aria-label="Info &amp; Titip Jual Gudang Preloved">
-      <div class="promo-mobile-head">
-        <div class="promo-mobile-text">
-          <h2 class="promo-mobile-title">✨ Punya Barang Tak Terpakai?</h2>
-          <p class="promo-mobile-sub">Geser cerita &amp; info titip jual →</p>
-        </div>
-        <a
-          class="promo-mobile-cta"
-          href="https://wa.me/6282251687375?text=Halo%20Admin%20Gudang%20Preloved%2C%20saya%20mau%20tanya%20info%20%26%20cara%20titip%20jual%20barang%20preloved."
-          target="_blank"
-          rel="noopener"
-        >💬 Titip Jual</a>
-      </div>
-
-      <div class="promo-layout">
-        <div class="promo-intro">
-          <span class="promo-pill-tag">✨ Info &amp; Titip Jual</span>
-          <h2 class="promo-heading">Ubah Barang Bayi Tak Terpakai Jadi Cuan!</h2>
-          <p class="promo-desc">Rumah lebih lega &amp; nyaman. Terima titip jual perlengkapan bayi, tas &amp; sepatu, serta kado baru (Xkado) area Pontianak &amp; sekitarnya.</p>
-          <div class="promo-chips">
-            <span class="promo-chip promo-chip-yellow">Titip Jual Putus</span>
-            <span class="promo-chip promo-chip-orange">Titip Jual Toko</span>
-            <span class="promo-chip promo-chip-pink">Titip Jual Posting</span>
-          </div>
-          <div class="promo-intro-actions">
-            <a
-              class="promo-cta-wa"
-              href="https://wa.me/6282251687375?text=Halo%20Admin%20Gudang%20Preloved%2C%20saya%20mau%20tanya%20info%20%26%20cara%20titip%20jual%20barang%20preloved."
-              target="_blank"
-              rel="noopener"
-            >💬 Titip Jual via WA</a>
-            <button type="button" id="openPromoFirstBtn" class="promo-cta-soft">📖 Lihat Poster</button>
-          </div>
-        </div>
-
-        <div id="promoTrack" class="promo-track">
-          <button type="button" class="promo-card" data-promo-idx="0" aria-label="Buka poster 1: Kenapa Declutter?">
-            <div class="promo-thumb-wrap">
-              <img src="assets/promo-1-fakta.jpg" alt="Fakta Ilmiah: Tumpukan barang di rumah bikin stres — geser untuk solusinya" loading="eager" decoding="async">
-              <span class="promo-step-pill">1/3</span>
-              <span class="promo-zoom-pill" aria-hidden="true">🔍</span>
-            </div>
-            <div class="promo-caption">1. Kenapa Declutter?</div>
-          </button>
-
-          <button type="button" class="promo-card" data-promo-idx="1" aria-label="Buka poster 2: Cara Titip Jual">
-            <div class="promo-thumb-wrap">
-              <img src="assets/promo-2-titip-jual.jpg" alt="Barang berkualitas jangan disimpan aja, jual di Gudang Preloved — menerima perlengkapan bayi, tas &amp; sepatu, Xkado" loading="eager" decoding="async">
-              <span class="promo-step-pill">2/3</span>
-              <span class="promo-zoom-pill" aria-hidden="true">🔍</span>
-            </div>
-            <div class="promo-caption">2. Cara Titip Jual</div>
-          </button>
-
-          <button type="button" class="promo-card" data-promo-idx="2" aria-label="Buka poster 3: Hubungi Admin WA">
-            <div class="promo-thumb-wrap">
-              <img src="assets/promo-3-hubungi-wa.jpg" alt="Yuk bersihkan rumah dan ubah jadi cuan — Hubungi Gudang Preloved 0822-5168-7375 area Pontianak &amp; sekitarnya" loading="eager" decoding="async">
-              <span class="promo-step-pill">3/3</span>
-              <span class="promo-zoom-pill" aria-hidden="true">🔍</span>
-            </div>
-            <div class="promo-caption">3. Hubungi Admin WA</div>
-          </button>
-        </div>
-      </div>
-
-      <div id="promoDots" class="promo-dots" aria-label="Navigasi poster promo">
-        <button type="button" class="promo-dot active" data-promo-dot="0" aria-label="Poster 1"></button>
-        <button type="button" class="promo-dot" data-promo-dot="1" aria-label="Poster 2"></button>
-        <button type="button" class="promo-dot" data-promo-dot="2" aria-label="Poster 3"></button>
       </div>
     </section>
 
@@ -2166,6 +1819,7 @@
       <div class="promo-lb-actions">
         <button type="button" id="promoNextStepBtn" class="promo-next-btn">Lanjut ke Solusi →</button>
         <a id="promoWaBtn" class="promo-wa-btn" href="#" target="_blank" rel="noopener">💬 Hubungi &amp; Titip Jual via WA</a>
+        <button type="button" id="promoDismissBtn" class="promo-dismiss-btn hidden">Tutup</button>
       </div>
     </div>
   </div>
@@ -2180,6 +1834,7 @@
     const FAVORITES_KEY = "gp_favorites";
     const CATALOG_CACHE_KEY = "gp_catalog_cache_v1";
     const CATALOG_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
+    const PROMO_SEEN_KEY = "gp_promo_seen_v1";
     const PROMO_SLIDES = [
       {
         src: "assets/promo-1-fakta.jpg",
@@ -2459,10 +2114,6 @@
       const keywordRaw = document.getElementById("keyword").value.trim();
 
       document.getElementById("clearSearchBtn").classList.toggle("hidden", !keywordRaw);
-      const promoSection = document.getElementById("promoSection");
-      if (promoSection) {
-        promoSection.classList.toggle("is-searching", Boolean(keywordRaw));
-      }
 
       let filtered = availableItems.filter(function (item) {
         return matchesQuery(item, keywordRaw);
@@ -2725,11 +2376,14 @@
       });
 
       const nextStepBtn = document.getElementById("promoNextStepBtn");
+      const dismissBtn = document.getElementById("promoDismissBtn");
       if (slide.nextLabel) {
         nextStepBtn.textContent = slide.nextLabel;
         nextStepBtn.classList.remove("hidden");
+        dismissBtn.classList.add("hidden");
       } else {
         nextStepBtn.classList.add("hidden");
+        dismissBtn.classList.remove("hidden");
       }
 
       document.getElementById("promoWaBtn").href = getWaTitipJualUrl();
@@ -2760,11 +2414,34 @@
       if (!modal.classList.contains("open")) return;
       modal.classList.remove("open");
       document.getElementById("promoLightbox").style.transform = "";
+      try {
+        sessionStorage.setItem(PROMO_SEEN_KEY, "1");
+      } catch (e) {}
       if (!document.getElementById("imgModal").classList.contains("open") &&
           !document.getElementById("favModal").classList.contains("open")) {
         document.body.style.overflow = "";
       }
       popOverlayState("promo", skipHistoryBack);
+    }
+
+    function maybeAutoOpenPromo() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("barang")) return;
+      try {
+        if (sessionStorage.getItem(PROMO_SEEN_KEY)) return;
+      } catch (e) {}
+      setTimeout(function () {
+        if (activeOverlay) return;
+        if (document.getElementById("imgModal").classList.contains("open") ||
+            document.getElementById("favModal").classList.contains("open") ||
+            document.getElementById("promoModal").classList.contains("open")) {
+          return;
+        }
+        try {
+          sessionStorage.setItem(PROMO_SEEN_KEY, "1");
+        } catch (e) {}
+        openPromoModal(0);
+      }, 450);
     }
 
     function renderSearchDropdown() {
@@ -3097,56 +2774,14 @@
       }
     });
 
-    document.getElementById("promoTrack").addEventListener("click", function (e) {
-      const card = e.target.closest("[data-promo-idx]");
-      if (!card) return;
-      openPromoModal(parseInt(card.getAttribute("data-promo-idx"), 10));
-    });
-
-    document.getElementById("openPromoFirstBtn").addEventListener("click", function () {
+    document.getElementById("openPromoBtn").addEventListener("click", function () {
       openPromoModal(0);
     });
 
-    document.getElementById("promoDots").addEventListener("click", function (e) {
-      const dot = e.target.closest("[data-promo-dot]");
-      if (!dot) return;
-      const idx = parseInt(dot.getAttribute("data-promo-dot"), 10);
-      const track = document.getElementById("promoTrack");
-      const cards = track.querySelectorAll(".promo-card");
-      if (cards[idx]) {
-        cards[idx].scrollIntoView({ behavior: "smooth", inline: "start", block: "nearest" });
-      }
-    });
-
-    (function attachPromoScrollDots() {
-      const track = document.getElementById("promoTrack");
-      const dots = document.querySelectorAll("#promoDots .promo-dot");
-      if (!track || dots.length === 0) return;
-      let ticking = false;
-      track.addEventListener("scroll", function () {
-        if (ticking) return;
-        ticking = true;
-        window.requestAnimationFrame(function () {
-          const cards = track.querySelectorAll(".promo-card");
-          let activeIdx = 0;
-          let minDist = Infinity;
-          const trackRect = track.getBoundingClientRect();
-          cards.forEach(function (card, idx) {
-            const dist = Math.abs(card.getBoundingClientRect().left - trackRect.left);
-            if (dist < minDist) {
-              minDist = dist;
-              activeIdx = idx;
-            }
-          });
-          dots.forEach(function (dot, idx) {
-            dot.classList.toggle("active", idx === activeIdx);
-          });
-          ticking = false;
-        });
-      }, { passive: true });
-    })();
-
     document.getElementById("promoCloseBtn").addEventListener("click", function () {
+      closePromoModal();
+    });
+    document.getElementById("promoDismissBtn").addEventListener("click", function () {
       closePromoModal();
     });
     document.getElementById("promoPrevBtn").addEventListener("click", function () {
@@ -3359,6 +2994,7 @@
 
     syncFavBadges();
     loadCatalog();
+    maybeAutoOpenPromo();
   </script>
 </body>
 </html>
