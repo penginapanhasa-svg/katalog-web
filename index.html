@@ -652,23 +652,6 @@
       font-size: 1.9rem;
     }
 
-    .card-cat-tag {
-      position: absolute;
-      top: 6px;
-      left: 6px;
-      max-width: calc(100% - 50px);
-      padding: 2px 7px;
-      border-radius: 4px;
-      background: rgba(238, 77, 45, 0.92);
-      color: #ffffff;
-      font-size: 0.66rem;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      pointer-events: none;
-    }
-
     .fav-btn {
       position: absolute;
       top: 6px;
@@ -701,6 +684,7 @@
       padding: 8px 8px 9px;
       display: flex;
       flex-direction: column;
+      gap: 6px;
       flex: 1;
       min-width: 0;
     }
@@ -720,22 +704,15 @@
     }
 
     .card-desc {
-      margin: 4px 0 0;
-      font-size: 0.74rem;
-      line-height: 1.3;
+      margin: 0;
+      font-size: 0.75rem;
+      line-height: 1.38;
       color: var(--muted);
-      white-space: nowrap;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
       overflow: hidden;
-      text-overflow: ellipsis;
       cursor: pointer;
-    }
-
-    .card-tags {
-      margin: 6px 0 8px;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      flex-wrap: wrap;
     }
 
     .mini-tag {
@@ -744,18 +721,6 @@
       border-radius: 3px;
       font-size: 0.66rem;
       font-weight: 700;
-    }
-
-    .mini-tag-preloved {
-      color: var(--primary);
-      border: 1px solid #f7c5ba;
-      background: var(--primary-soft);
-    }
-
-    .mini-tag-ready {
-      color: #15803d;
-      border: 1px solid #bbf7d0;
-      background: #f0fdf4;
     }
 
     .card-wa-btn {
@@ -1490,9 +1455,7 @@
           <img id="modalImg" class="detail-img" src="" alt="" referrerpolicy="no-referrer">
         </div>
         <div class="detail-content">
-          <div class="detail-badges">
-            <span id="modalCategory" class="mini-tag mini-tag-preloved">Preloved</span>
-            <span id="modalStatusBadge" class="mini-tag mini-tag-ready">Tersedia</span>
+          <div id="detailBadges" class="detail-badges hidden">
             <span id="modalSold" class="mini-tag hidden" style="color:#b91c1c; border:1px solid #fecaca; background:#fee2e2;">Terjual</span>
           </div>
           <h2 id="modalTitle" class="detail-title"></h2>
@@ -1803,7 +1766,6 @@
 
       container.innerHTML = items.map(function (item, idx) {
         const nama = escapeHtml(item.nama || "-");
-        const jenisRaw = String(item.jenis || "").trim();
         const info = String(item.informasi || "").trim();
         const foto = item.foto ? escapeHtml(item.foto) : "";
         const waUrl = getWaItemUrl(item);
@@ -1815,7 +1777,6 @@
               (foto
                 ? '<img src="' + foto + '" alt="' + nama + '" referrerpolicy="no-referrer" loading="lazy" onerror="this.outerHTML=\'<div class=\\\'no-img\\\'>Foto belum tersedia</div>\'">'
                 : '<div class="no-img">Foto belum tersedia</div>') +
-              (jenisRaw ? '<span class="card-cat-tag">' + escapeHtml(jenisRaw) + "</span>" : "") +
               '<button type="button" class="fav-btn ' + (fav ? "active" : "") + '" data-fav-idx="' + idx + '" aria-label="' + (fav ? "Hapus dari favorit" : "Simpan ke favorit") + '">' +
                 (fav ? "❤️" : "♡") +
               "</button>" +
@@ -1823,10 +1784,6 @@
             '<div class="card-body">' +
               '<h3 class="card-title" data-open-idx="' + idx + '">' + nama + "</h3>" +
               (info ? '<p class="card-desc" data-open-idx="' + idx + '" title="Lihat informasi lengkap">' + escapeHtml(info) + "</p>" : "") +
-              '<div class="card-tags">' +
-                '<span class="mini-tag mini-tag-preloved">Preloved</span>' +
-                '<span class="mini-tag mini-tag-ready">Tersedia</span>' +
-              "</div>" +
               '<a class="card-wa-btn" href="' + waUrl + '" target="_blank" rel="noopener">💬 Tanya WA</a>' +
             "</div>" +
           "</article>"
@@ -1853,8 +1810,7 @@
       }
 
       document.getElementById("modalTitle").textContent = item.nama || "-";
-      document.getElementById("modalCategory").textContent = item.jenis ? String(item.jenis) : "Preloved";
-      document.getElementById("modalStatusBadge").classList.toggle("hidden", isSold);
+      document.getElementById("detailBadges").classList.toggle("hidden", !isSold);
       document.getElementById("modalSold").classList.toggle("hidden", !isSold);
 
       const descBox = document.getElementById("modalDescBox");
@@ -1905,7 +1861,6 @@
               : '<div class="fav-thumb" data-fav-open="' + idx + '">🧸</div>') +
             '<div class="fav-info" data-fav-open="' + idx + '">' +
               '<div class="fav-name">' + escapeHtml(item.nama || "-") + "</div>" +
-              '<div class="fav-cat">' + escapeHtml(item.jenis || "Preloved") + "</div>" +
             "</div>" +
             '<button type="button" class="fav-remove" data-fav-remove="' + idx + '">Hapus</button>' +
           "</div>"
@@ -1997,7 +1952,6 @@
                 : '<span class="dd-thumb" aria-hidden="true">🧸</span>') +
               '<span class="dd-item-body">' +
                 '<div class="dd-item-name">' + escapeHtml(item.nama || "-") + "</div>" +
-                '<div class="dd-item-cat">' + escapeHtml(item.jenis || "Preloved") + " • Tersedia</div>" +
               "</span>" +
             "</button>"
           );
