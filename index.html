@@ -4,6 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#ee4d2d">
+  <meta name="description" content="Katalog perlengkapan bayi & anak preloved pilihan — stroller, car seat, bouncer, pompa ASI, gendongan, dan lainnya. Cek kondisi lengkap & tanya langsung via WhatsApp.">
+  <meta property="og:title" content="Katalog Gudang Preloved">
+  <meta property="og:description" content="Katalog perlengkapan bayi & anak preloved pilihan. Cek foto & kondisi lengkap lalu tanya langsung via WhatsApp.">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/png" href="logo_gudang_preloved.png">
+  <link rel="preconnect" href="https://script.google.com" crossorigin>
+  <link rel="preconnect" href="https://drive.google.com" crossorigin>
   <title>Katalog Gudang Preloved</title>
   <style>
     :root {
@@ -284,12 +291,6 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-    }
-
-    .dd-item-cat {
-      font-size: 0.75rem;
-      color: var(--muted);
-      margin-top: 2px;
     }
 
     .dd-empty {
@@ -605,6 +606,8 @@
       flex-direction: column;
       min-width: 0;
       position: relative;
+      content-visibility: auto;
+      contain-intrinsic-size: 280px;
       transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
 
@@ -619,9 +622,16 @@
       position: relative;
       width: 100%;
       aspect-ratio: 1 / 1;
-      background: #f6f6f6;
+      background: linear-gradient(90deg, #f3f3f3 25%, #eaeaea 50%, #f3f3f3 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s ease-in-out infinite;
       overflow: hidden;
       cursor: pointer;
+    }
+
+    .img-wrap.img-ready {
+      background: #f6f6f6;
+      animation: none;
     }
 
     .img-wrap img {
@@ -629,6 +639,12 @@
       height: 100%;
       object-fit: cover;
       display: block;
+      opacity: 0;
+      transition: opacity 0.24s ease;
+    }
+
+    .img-wrap img.is-loaded {
+      opacity: 1;
     }
 
     .no-img {
@@ -678,6 +694,16 @@
 
     .fav-btn:active {
       transform: scale(0.92);
+    }
+
+    .fav-btn.pop {
+      animation: favPop 0.28s ease;
+    }
+
+    @keyframes favPop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.28); }
+      100% { transform: scale(1); }
     }
 
     .card-body {
@@ -924,17 +950,23 @@
 
     /* Product Detail Sheet Modal */
     .modal-backdrop {
-      display: none;
       position: fixed;
       inset: 0;
       z-index: 1000;
       background: rgba(15, 23, 42, 0.65);
+      display: flex;
       align-items: flex-end;
       justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.22s ease, visibility 0.22s ease;
     }
 
     .modal-backdrop.open {
-      display: flex;
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
     }
 
     .detail-sheet {
@@ -947,6 +979,33 @@
       flex-direction: column;
       overflow: hidden;
       box-shadow: 0 -10px 36px rgba(0, 0, 0, 0.28);
+      transform: translateY(36px);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .modal-backdrop.open .detail-sheet {
+      transform: translateY(0);
+    }
+
+    .sheet-handle {
+      width: 40px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(17, 24, 39, 0.24);
+      margin: 8px auto 4px;
+      flex: 0 0 auto;
+    }
+
+    .sheet-handle.on-media {
+      position: absolute;
+      top: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      margin: 0;
+      z-index: 3;
+      background: rgba(255, 255, 255, 0.78);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
     }
 
     .sheet-scroll {
@@ -962,7 +1021,16 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      min-height: 140px;
+      min-height: 160px;
+      overflow: hidden;
+      touch-action: pan-y;
+    }
+
+    .detail-media.is-zoomed {
+      overflow: auto;
+      display: block;
+      max-height: 58dvh;
+      touch-action: pan-x pan-y;
     }
 
     .detail-img {
@@ -971,17 +1039,87 @@
       object-fit: contain;
       display: block;
       background: #f8f8f8;
+      cursor: zoom-in;
+      transition: transform 0.2s ease;
+    }
+
+    .detail-media.is-zoomed .detail-img {
+      width: 200%;
+      max-width: none;
+      max-height: none;
+      cursor: zoom-out;
     }
 
     .detail-top-actions {
       position: absolute;
-      top: 10px;
+      top: 14px;
       left: 10px;
       right: 10px;
+      z-index: 2;
       display: flex;
       align-items: center;
       justify-content: space-between;
       pointer-events: none;
+    }
+
+    .detail-top-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      pointer-events: auto;
+    }
+
+    .detail-counter {
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(17, 24, 39, 0.58);
+      color: #ffffff;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      pointer-events: auto;
+    }
+
+    .modal-nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 2;
+      width: 38px;
+      height: 38px;
+      border: none;
+      border-radius: 50%;
+      background: rgba(17, 24, 39, 0.48);
+      color: #ffffff;
+      font-size: 1.5rem;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .modal-nav-btn:active {
+      background: rgba(17, 24, 39, 0.78);
+    }
+
+    .modal-nav-prev { left: 8px; }
+    .modal-nav-next { right: 8px; }
+
+    .zoom-hint {
+      position: absolute;
+      left: 50%;
+      bottom: 8px;
+      transform: translateX(-50%);
+      z-index: 2;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(17, 24, 39, 0.52);
+      color: #ffffff;
+      font-size: 0.7rem;
+      font-weight: 600;
+      pointer-events: none;
+      white-space: nowrap;
     }
 
     .sheet-round-btn {
@@ -1173,12 +1311,6 @@
       line-height: 1.3;
     }
 
-    .fav-cat {
-      font-size: 0.74rem;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
     .fav-remove {
       border: none;
       background: #fee2e2;
@@ -1189,6 +1321,42 @@
       font-size: 0.76rem;
       font-weight: 700;
       cursor: pointer;
+    }
+
+    /* Floating Back-to-Top Button */
+    .back-to-top {
+      position: fixed;
+      right: 14px;
+      bottom: calc(74px + env(safe-area-inset-bottom));
+      z-index: 35;
+      width: 42px;
+      height: 42px;
+      border: 1px solid #ececec;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--primary);
+      font-size: 1.15rem;
+      font-weight: 800;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+      cursor: pointer;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(10px);
+      transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
+    }
+
+    .back-to-top.show {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .back-to-top:active {
+      transform: scale(0.92);
     }
 
     /* Toast */
@@ -1287,6 +1455,11 @@
         bottom: 24px;
       }
 
+      .back-to-top {
+        bottom: 24px;
+        right: 22px;
+      }
+
       .modal-backdrop {
         align-items: center;
         padding: 18px;
@@ -1295,13 +1468,28 @@
       .detail-sheet {
         border-radius: 16px;
         max-height: 88dvh;
+        transform: scale(0.96) translateY(14px);
+      }
+
+      .modal-backdrop.open .detail-sheet {
+        transform: scale(1) translateY(0);
+      }
+
+      .sheet-handle {
+        display: none;
       }
     }
 
     @media (prefers-reduced-motion: reduce) {
       .skeleton-img,
       .skeleton-line,
+      .img-wrap,
+      .img-wrap img,
+      .fav-btn.pop,
       .card,
+      .modal-backdrop,
+      .detail-sheet,
+      .back-to-top,
       .toast {
         animation: none;
         transition: none;
@@ -1445,14 +1633,21 @@
 
   <!-- Product Detail Modal / Bottom Sheet -->
   <div id="imgModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <div class="detail-sheet">
+    <div id="detailSheet" class="detail-sheet">
       <div class="sheet-scroll">
-        <div class="detail-media">
+        <div id="detailMedia" class="detail-media">
+          <div class="sheet-handle on-media" aria-hidden="true"></div>
           <div class="detail-top-actions">
             <button type="button" id="modalShareBtn" class="sheet-round-btn" aria-label="Bagikan link barang">↗</button>
-            <button type="button" id="modalCloseBtn" class="sheet-round-btn" aria-label="Tutup">&times;</button>
+            <span id="modalCounter" class="detail-counter hidden"></span>
+            <div class="detail-top-right">
+              <button type="button" id="modalCloseBtn" class="sheet-round-btn" aria-label="Tutup">&times;</button>
+            </div>
           </div>
-          <img id="modalImg" class="detail-img" src="" alt="" referrerpolicy="no-referrer">
+          <button type="button" id="modalPrevBtn" class="modal-nav-btn modal-nav-prev hidden" aria-label="Barang sebelumnya">‹</button>
+          <img id="modalImg" class="detail-img" src="" alt="" referrerpolicy="no-referrer" decoding="async">
+          <button type="button" id="modalNextBtn" class="modal-nav-btn modal-nav-next hidden" aria-label="Barang berikutnya">›</button>
+          <span id="zoomHint" class="zoom-hint hidden">🔍 Ketuk foto untuk perbesar</span>
         </div>
         <div class="detail-content">
           <div id="detailBadges" class="detail-badges hidden">
@@ -1477,8 +1672,9 @@
 
   <!-- Favorites / Daftar Tanya Sheet -->
   <div id="favModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="favModalTitle">
-    <div class="detail-sheet">
-      <div class="fav-header">
+    <div id="favSheet" class="detail-sheet">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div id="favHeader" class="fav-header">
         <h3 id="favModalTitle">❤️ Barang Favorit</h3>
         <button type="button" id="favCloseBtn" class="fav-close" aria-label="Tutup">&times;</button>
       </div>
@@ -1491,6 +1687,7 @@
     </div>
   </div>
 
+  <button type="button" id="backToTopBtn" class="back-to-top" aria-label="Kembali ke atas">↑</button>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
@@ -1498,12 +1695,15 @@
     const WA_ADMIN = "6282251687375";
     const RECENT_SEARCH_KEY = "gp_recent_searches";
     const FAVORITES_KEY = "gp_favorites";
+    const CATALOG_CACHE_KEY = "gp_catalog_cache_v1";
+    const CATALOG_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
 
     const CATEGORIES = [
       { id: "Semua", label: "Semua", icon: "🛍️" },
       { id: "Stroller", label: "Stroller", icon: "🛒" },
       { id: "Car Seat", label: "Car Seat", icon: "🚗" },
       { id: "Bouncer", label: "Bouncer", icon: "🪑" },
+      { id: "Pompa ASI", label: "Pompa ASI", icon: "🍼" },
       { id: "Gendongan Bayi", label: "Gendongan", icon: "🤱" },
       { id: "Lainnya", label: "Lainnya", icon: "🧸" }
     ];
@@ -1514,9 +1714,15 @@
     let activeCategory = "Semua";
     let activeSort = "newest";
     let currentModalItem = null;
+    let currentModalIndex = -1;
+    let currentModalToken = 0;
+    let hasLoadedData = false;
+    let searchDebounceTimer = null;
     let favoriteKeys = loadJsonArray(FAVORITES_KEY);
     let recentSearches = loadJsonArray(RECENT_SEARCH_KEY);
     let toastTimer = null;
+    let activeOverlay = null;
+    let isPopstateClosing = false;
 
     function loadJsonArray(key) {
       try {
@@ -1566,19 +1772,86 @@
       return String((item && item.status) || "").trim().toLowerCase() === "terjual";
     }
 
+    function loadCatalogCache() {
+      try {
+        const raw = localStorage.getItem(CATALOG_CACHE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.data)) return null;
+        if (!parsed.ts || Date.now() - parsed.ts > CATALOG_CACHE_TTL_MS) return null;
+        return parsed.data;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveCatalogCache(data) {
+      try {
+        localStorage.setItem(CATALOG_CACHE_KEY, JSON.stringify({
+          ts: Date.now(),
+          data: data
+        }));
+      } catch (e) {}
+    }
+
+    function setBottomNavActive(tab) {
+      document.getElementById("navHomeBtn").classList.toggle("active", tab === "home");
+      document.getElementById("navSearchBtn").classList.toggle("active", tab === "search");
+      document.getElementById("navFavBtn").classList.toggle("active", tab === "fav");
+    }
+
+    function pushOverlayState(name) {
+      if (activeOverlay === name) return;
+      const hadOverlay = Boolean(activeOverlay);
+      activeOverlay = name;
+      try {
+        if (hadOverlay && history.state && history.state.gpOverlay) {
+          history.replaceState({ gpOverlay: name }, "");
+        } else {
+          history.pushState({ gpOverlay: name }, "");
+        }
+      } catch (e) {}
+    }
+
+    function popOverlayState(name, skipHistoryBack) {
+      if (activeOverlay !== name) return;
+      activeOverlay = null;
+      if (isPopstateClosing || skipHistoryBack) return;
+      try {
+        if (history.state && history.state.gpOverlay === name) {
+          history.back();
+        }
+      } catch (e) {}
+    }
+
+    function matchesQuery(item, queryRaw) {
+      const tokens = String(queryRaw || "").toLowerCase().trim().split(/\s+/).filter(Boolean);
+      if (tokens.length === 0) return true;
+      const haystack = (
+        String(item.nama || "") + " " +
+        String(item.jenis || "") + " " +
+        String(item.informasi || "")
+      ).toLowerCase();
+      return tokens.every(function (token) {
+        return haystack.indexOf(token) !== -1;
+      });
+    }
+
     function matchesCategory(item, category) {
       if (category === "Semua") return true;
       const nama = String(item.nama || "").toLowerCase();
       const jenis = String(item.jenis || "").trim().toLowerCase();
       const isCarSeat = jenis.replace(/\s+/g, "") === "carseat";
       const isBouncer = jenis.includes("bouncer") || nama.includes("bouncer");
+      const isPompaAsi = jenis === "pompa asi" || nama.includes("pompa asi") || nama.includes("sedot asi");
 
       if (category === "Stroller") return jenis === "stroller";
       if (category === "Car Seat") return isCarSeat;
       if (category === "Bouncer") return isBouncer;
+      if (category === "Pompa ASI") return isPompaAsi;
       if (category === "Gendongan Bayi") return jenis === "gendongan bayi";
       if (category === "Lainnya") {
-        return jenis !== "stroller" && jenis !== "gendongan bayi" && !isCarSeat && !isBouncer;
+        return jenis !== "stroller" && jenis !== "gendongan bayi" && !isCarSeat && !isBouncer && !isPompaAsi;
       }
       return true;
     }
@@ -1629,7 +1902,7 @@
       }
     }
 
-    function toggleFavoriteByItem(item) {
+    function toggleFavoriteByItem(item, triggerEl) {
       const key = getItemKey(item);
       if (!key) return;
       const idx = favoriteKeys.indexOf(key);
@@ -1643,6 +1916,13 @@
       saveJsonArray(FAVORITES_KEY, favoriteKeys);
       syncFavBadges();
       renderCards(displayedItems);
+      if (triggerEl && triggerEl.getAttribute("data-fav-idx") !== null) {
+        const freshBtn = document.querySelector('[data-fav-idx="' + triggerEl.getAttribute("data-fav-idx") + '"]');
+        if (freshBtn) {
+          freshBtn.classList.add("pop");
+          setTimeout(function () { freshBtn.classList.remove("pop"); }, 300);
+        }
+      }
       if (document.getElementById("favModal").classList.contains("open")) {
         renderFavModal();
       }
@@ -1659,12 +1939,33 @@
       saveJsonArray(RECENT_SEARCH_KEY, recentSearches);
     }
 
+    function scrollToSortBarIfNeeded() {
+      const sortBar = document.querySelector(".sort-bar");
+      if (!sortBar) return;
+      const rect = sortBar.getBoundingClientRect();
+      const header = document.querySelector(".sp-header");
+      const headerH = header ? header.offsetHeight : 60;
+      if (rect.top < headerH - 4) {
+        const targetY = window.scrollY + rect.top - headerH;
+        window.scrollTo({ top: Math.max(0, targetY), behavior: "smooth" });
+      }
+    }
+
     function renderCategoryRail() {
       const rail = document.getElementById("categoryRail");
-      rail.innerHTML = CATEGORIES.map(function (cat) {
+      const cats = CATEGORIES.map(function (cat) {
         const count = availableItems.filter(function (item) {
           return matchesCategory(item, cat.id);
         }).length;
+        return { cat: cat, count: count };
+      }).filter(function (entry) {
+        if (!hasLoadedData || entry.cat.id === "Semua" || entry.cat.id === activeCategory) return true;
+        return entry.count > 0;
+      });
+
+      rail.innerHTML = cats.map(function (entry) {
+        const cat = entry.cat;
+        const count = entry.count;
         const isActive = activeCategory === cat.id;
         return (
           '<button type="button" class="cat-tile ' + (isActive ? "active" : "") + '" data-cat="' + escapeHtml(cat.id) + '">' +
@@ -1680,6 +1981,7 @@
       activeCategory = category || "Semua";
       renderCategoryRail();
       filterData();
+      scrollToSortBarIfNeeded();
     }
 
     function resetAllFilters() {
@@ -1715,16 +2017,11 @@
 
     function filterData() {
       const keywordRaw = document.getElementById("keyword").value.trim();
-      const keyword = keywordRaw.toLowerCase();
 
       document.getElementById("clearSearchBtn").classList.toggle("hidden", !keywordRaw);
 
       let filtered = availableItems.filter(function (item) {
-        const nama = String(item.nama || "").toLowerCase();
-        const jenis = String(item.jenis || "").toLowerCase();
-        const info = String(item.informasi || "").toLowerCase();
-        const namaMatch = !keyword || nama.includes(keyword) || jenis.includes(keyword) || info.includes(keyword);
-        return namaMatch && matchesCategory(item, activeCategory);
+        return matchesQuery(item, keywordRaw) && matchesCategory(item, activeCategory);
       });
 
       if (activeSort === "newest") {
@@ -1770,12 +2067,17 @@
         const foto = item.foto ? escapeHtml(item.foto) : "";
         const waUrl = getWaItemUrl(item);
         const fav = isFavorite(item);
+        const imgAttrs = idx < 4
+          ? 'loading="eager" fetchpriority="high" decoding="async"'
+          : 'loading="lazy" decoding="async"';
 
         return (
           '<article class="card">' +
-            '<div class="img-wrap" data-open-idx="' + idx + '">' +
+            '<div class="img-wrap' + (foto ? "" : " img-ready") + '" data-open-idx="' + idx + '">' +
               (foto
-                ? '<img src="' + foto + '" alt="' + nama + '" referrerpolicy="no-referrer" loading="lazy" onerror="this.outerHTML=\'<div class=\\\'no-img\\\'>Foto belum tersedia</div>\'">'
+                ? '<img src="' + foto + '" alt="' + nama + '" referrerpolicy="no-referrer" ' + imgAttrs +
+                  ' onload="this.classList.add(\'is-loaded\');this.parentNode.classList.add(\'img-ready\')"' +
+                  ' onerror="this.parentNode.classList.add(\'img-ready\');this.outerHTML=\'<div class=\\\'no-img\\\'>Foto belum tersedia</div>\'">'
                 : '<div class="no-img">Foto belum tersedia</div>') +
               '<button type="button" class="fav-btn ' + (fav ? "active" : "") + '" data-fav-idx="' + idx + '" aria-label="' + (fav ? "Hapus dari favorit" : "Simpan ke favorit") + '">' +
                 (fav ? "❤️" : "♡") +
@@ -1791,18 +2093,63 @@
       }).join("");
     }
 
-    function openDetailModal(item) {
+    function resetModalZoom() {
+      const media = document.getElementById("detailMedia");
+      media.classList.remove("is-zoomed");
+      media.scrollTop = 0;
+      media.scrollLeft = 0;
+      const hint = document.getElementById("zoomHint");
+      const hasImg = Boolean(currentModalItem && currentModalItem.foto);
+      hint.textContent = "🔍 Ketuk foto untuk perbesar";
+      hint.classList.toggle("hidden", !hasImg);
+    }
+
+    function updateModalNavUI() {
+      const prevBtn = document.getElementById("modalPrevBtn");
+      const nextBtn = document.getElementById("modalNextBtn");
+      const counterEl = document.getElementById("modalCounter");
+      const total = displayedItems.length;
+      const showNav = currentModalIndex >= 0 && total > 1;
+      prevBtn.classList.toggle("hidden", !showNav);
+      nextBtn.classList.toggle("hidden", !showNav);
+      if (showNav) {
+        counterEl.textContent = (currentModalIndex + 1) + " / " + total;
+        counterEl.classList.remove("hidden");
+      } else {
+        counterEl.classList.add("hidden");
+      }
+    }
+
+    function openDetailModal(item, idxOverride) {
       if (!item) return;
       currentModalItem = item;
+      currentModalIndex = typeof idxOverride === "number" ? idxOverride : displayedItems.indexOf(item);
+      const token = ++currentModalToken;
 
       const infoText = String(item.informasi || "").trim();
       const isSold = isItemSold(item);
       const modalImg = document.getElementById("modalImg");
+      const media = document.getElementById("detailMedia");
+      media.classList.remove("is-zoomed");
+      media.scrollTop = 0;
+      media.scrollLeft = 0;
 
       if (item.foto) {
-        modalImg.src = String(item.foto).replace("&sz=w600", "&sz=w1200");
+        const baseSrc = String(item.foto);
+        const hiSrc = baseSrc.replace("&sz=w600", "&sz=w1200");
+        modalImg.src = baseSrc;
         modalImg.alt = item.nama || "";
         modalImg.style.display = "block";
+        if (hiSrc !== baseSrc) {
+          const preloader = new Image();
+          preloader.referrerPolicy = "no-referrer";
+          preloader.onload = function () {
+            if (currentModalToken === token && currentModalItem === item) {
+              modalImg.src = hiSrc;
+            }
+          };
+          preloader.src = hiSrc;
+        }
       } else {
         modalImg.src = "";
         modalImg.alt = "";
@@ -1821,19 +2168,38 @@
       waBtn.href = getWaItemUrl(item);
       waBtn.classList.toggle("hidden", isSold);
 
-      syncFavBadges();
-      closeSearchDropdown();
+      const sheetScroll = document.querySelector("#imgModal .sheet-scroll");
+      if (sheetScroll) sheetScroll.scrollTop = 0;
 
+      updateModalNavUI();
+      resetModalZoom();
+      closeSearchDropdown(true);
+
+      const wasOpen = document.getElementById("imgModal").classList.contains("open");
       document.getElementById("imgModal").classList.add("open");
       document.body.style.overflow = "hidden";
+      if (!wasOpen) pushOverlayState("detail");
+      syncFavBadges();
+    }
+
+    function navigateDetailModal(step) {
+      if (displayedItems.length < 2 || currentModalIndex < 0) return;
+      const nextIdx = (currentModalIndex + step + displayedItems.length) % displayedItems.length;
+      openDetailModal(displayedItems[nextIdx], nextIdx);
     }
 
     function closeDetailModal() {
-      document.getElementById("imgModal").classList.remove("open");
+      const modal = document.getElementById("imgModal");
+      if (!modal.classList.contains("open")) return;
+      modal.classList.remove("open");
+      document.getElementById("detailMedia").classList.remove("is-zoomed");
+      document.getElementById("detailSheet").style.transform = "";
       if (!document.getElementById("favModal").classList.contains("open")) {
         document.body.style.overflow = "";
       }
       currentModalItem = null;
+      currentModalIndex = -1;
+      popOverlayState("detail");
     }
 
     function renderFavModal() {
@@ -1877,17 +2243,24 @@
     }
 
     function openFavModal() {
-      closeSearchDropdown();
+      closeSearchDropdown(true);
       renderFavModal();
+      setBottomNavActive("fav");
       document.getElementById("favModal").classList.add("open");
       document.body.style.overflow = "hidden";
+      pushOverlayState("fav");
     }
 
-    function closeFavModal() {
-      document.getElementById("favModal").classList.remove("open");
+    function closeFavModal(skipHistoryBack) {
+      const modal = document.getElementById("favModal");
+      if (!modal.classList.contains("open")) return;
+      modal.classList.remove("open");
+      document.getElementById("favSheet").style.transform = "";
+      setBottomNavActive("home");
       if (!document.getElementById("imgModal").classList.contains("open")) {
         document.body.style.overflow = "";
       }
+      popOverlayState("fav", skipHistoryBack);
     }
 
     function renderSearchDropdown() {
@@ -1913,7 +2286,7 @@
             "</div>";
         }
 
-        const popularChips = ["Stroller", "Car Seat", "Bouncer", "Gendongan", "Joie", "Baby Walker"];
+        const popularChips = ["Stroller", "Car Seat", "Bouncer", "Pompa ASI", "Gendongan", "Playmat"];
         html +=
           '<div class="dd-section">' +
             '<div class="dd-head"><span>Pencarian Populer</span></div>' +
@@ -1929,10 +2302,7 @@
       }
 
       const matches = availableItems.filter(function (item) {
-        const nama = String(item.nama || "").toLowerCase();
-        const jenis = String(item.jenis || "").toLowerCase();
-        const info = String(item.informasi || "").toLowerCase();
-        return nama.includes(query) || jenis.includes(query) || info.includes(query);
+        return matchesQuery(item, queryRaw);
       }).slice(0, 6);
 
       if (matches.length === 0) {
@@ -1960,39 +2330,86 @@
 
     function openSearchDropdown() {
       renderSearchDropdown();
+      setBottomNavActive("search");
       document.getElementById("searchDropdown").classList.remove("hidden");
       document.getElementById("searchBackdrop").classList.remove("hidden");
+      if (!activeOverlay) pushOverlayState("search");
     }
 
-    function closeSearchDropdown() {
-      document.getElementById("searchDropdown").classList.add("hidden");
+    function closeSearchDropdown(skipHistoryBack) {
+      const dd = document.getElementById("searchDropdown");
+      if (dd.classList.contains("hidden")) return;
+      dd.classList.add("hidden");
       document.getElementById("searchBackdrop").classList.add("hidden");
+      if (!document.getElementById("favModal").classList.contains("open")) {
+        setBottomNavActive("home");
+      }
+      popOverlayState("search", skipHistoryBack);
+    }
+
+    function applyCatalogData(data, fromCache) {
+      allItems = Array.isArray(data) ? data : [];
+      availableItems = allItems.filter(function (item) {
+        return !isItemSold(item);
+      });
+      hasLoadedData = true;
+
+      document.getElementById("loader").classList.add("hidden");
+      document.getElementById("shopItemCount").textContent = availableItems.length + " barang tersedia";
+
+      renderCategoryRail();
+      syncFavBadges();
+      filterData();
+
+      if (!fromCache) {
+        const params = new URLSearchParams(window.location.search);
+        const barangParam = params.get("barang");
+        if (barangParam && !currentModalItem) {
+          const target = barangParam.trim().toLowerCase();
+          const exact = displayedItems.find(function (item) {
+            return String(item.nama || "").trim().toLowerCase() === target;
+          });
+          if (exact) {
+            openDetailModal(exact);
+          } else if (displayedItems.length === 1) {
+            openDetailModal(displayedItems[0], 0);
+          }
+        }
+      }
     }
 
     async function loadCatalog() {
+      const params = new URLSearchParams(window.location.search);
+      const barangParam = params.get("barang");
+      if (barangParam) {
+        document.getElementById("keyword").value = barangParam;
+      }
+
+      const cached = loadCatalogCache();
+      let cachedJson = "";
+      if (cached && cached.length > 0) {
+        cachedJson = JSON.stringify(cached);
+        applyCatalogData(cached, true);
+      }
+
       try {
         const res = await fetch(API_URL);
         if (!res.ok) throw new Error("HTTP " + res.status);
         const data = await res.json();
-        allItems = Array.isArray(data) ? data : [];
-        availableItems = allItems.filter(function (item) {
-          return !isItemSold(item);
-        });
+        const freshData = Array.isArray(data) ? data : [];
+        const freshJson = JSON.stringify(freshData);
+        saveCatalogCache(freshData);
 
-        document.getElementById("loader").classList.add("hidden");
-        document.getElementById("shopItemCount").textContent = availableItems.length + " barang tersedia";
-
-        renderCategoryRail();
-        syncFavBadges();
-
-        const params = new URLSearchParams(window.location.search);
-        const barangParam = params.get("barang");
-        if (barangParam) {
-          document.getElementById("keyword").value = barangParam;
+        if (!cached || freshJson !== cachedJson) {
+          applyCatalogData(freshData, false);
+        } else if (barangParam && !currentModalItem) {
+          applyCatalogData(freshData, false);
         }
-
-        filterData();
       } catch (err) {
+        if (cached && cached.length > 0) {
+          showToast("Menampilkan data tersimpan (offline)");
+          return;
+        }
         document.getElementById("loader").classList.add("hidden");
         document.getElementById("shopItemCount").textContent = "Gagal memuat";
         document.getElementById("resultCount").textContent = "0 barang";
@@ -2018,15 +2435,19 @@
 
     keywordInput.addEventListener("focus", openSearchDropdown);
     keywordInput.addEventListener("input", function () {
-      filterData();
+      if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
       if (!document.getElementById("searchDropdown").classList.contains("hidden")) {
         renderSearchDropdown();
       } else {
         openSearchDropdown();
       }
+      searchDebounceTimer = setTimeout(function () {
+        filterData();
+      }, 120);
     });
     keywordInput.addEventListener("keydown", function (e) {
       if (e.key === "Enter") {
+        if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
         addRecentSearch(keywordInput.value);
         closeSearchDropdown();
         keywordInput.blur();
@@ -2035,6 +2456,7 @@
     });
 
     document.getElementById("clearSearchBtn").addEventListener("click", function () {
+      if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
       keywordInput.value = "";
       filterData();
       keywordInput.focus();
@@ -2086,6 +2508,7 @@
         this.classList.add("active");
         activeSort = this.getAttribute("data-sort") || "newest";
         filterData();
+        scrollToSortBarIfNeeded();
       });
     });
 
@@ -2105,7 +2528,7 @@
       if (favBtn) {
         const idx = parseInt(favBtn.getAttribute("data-fav-idx"), 10);
         const item = displayedItems[idx];
-        if (item) toggleFavoriteByItem(item);
+        if (item) toggleFavoriteByItem(item, favBtn);
         return;
       }
 
@@ -2113,7 +2536,7 @@
       if (openTarget) {
         const idx = parseInt(openTarget.getAttribute("data-open-idx"), 10);
         const item = displayedItems[idx];
-        if (item) openDetailModal(item);
+        if (item) openDetailModal(item, idx);
       }
     });
 
@@ -2132,11 +2555,28 @@
     });
 
     document.getElementById("modalCloseBtn").addEventListener("click", closeDetailModal);
+    document.getElementById("modalPrevBtn").addEventListener("click", function () {
+      navigateDetailModal(-1);
+    });
+    document.getElementById("modalNextBtn").addEventListener("click", function () {
+      navigateDetailModal(1);
+    });
+    document.getElementById("modalImg").addEventListener("click", function () {
+      const media = document.getElementById("detailMedia");
+      const zoomed = media.classList.toggle("is-zoomed");
+      if (!zoomed) {
+        media.scrollTop = 0;
+        media.scrollLeft = 0;
+      }
+      document.getElementById("zoomHint").textContent = zoomed
+        ? "🔍 Ketuk foto untuk perkecil"
+        : "🔍 Ketuk foto untuk perbesar";
+    });
     document.getElementById("imgModal").addEventListener("click", function (e) {
       if (e.target.id === "imgModal") closeDetailModal();
     });
     document.getElementById("modalFavBtn").addEventListener("click", function () {
-      if (currentModalItem) toggleFavoriteByItem(currentModalItem);
+      if (currentModalItem) toggleFavoriteByItem(currentModalItem, this);
     });
     document.getElementById("modalShareBtn").addEventListener("click", async function () {
       if (!currentModalItem) return;
@@ -2179,17 +2619,126 @@
         const favItems = getFavoriteItems();
         const idx = parseInt(openBtn.getAttribute("data-fav-open"), 10);
         if (favItems[idx]) {
-          closeFavModal();
+          closeFavModal(true);
           openDetailModal(favItems[idx]);
         }
       }
     });
 
+    /* Touch gestures: swipe left/right to browse & swipe down to close */
+    (function attachSheetGestures() {
+      const detailMedia = document.getElementById("detailMedia");
+      const detailSheet = document.getElementById("detailSheet");
+      let startX = 0;
+      let startY = 0;
+      let dx = 0;
+      let dy = 0;
+      let tracking = false;
+
+      detailMedia.addEventListener("touchstart", function (e) {
+        if (detailMedia.classList.contains("is-zoomed") || e.touches.length !== 1) return;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        dx = 0;
+        dy = 0;
+        tracking = true;
+        detailSheet.style.transition = "none";
+      }, { passive: true });
+
+      detailMedia.addEventListener("touchmove", function (e) {
+        if (!tracking || e.touches.length !== 1) return;
+        dx = e.touches[0].clientX - startX;
+        dy = e.touches[0].clientY - startY;
+        if (dy > 0 && Math.abs(dy) > Math.abs(dx) * 1.2) {
+          detailSheet.style.transform = "translateY(" + Math.min(dy, 220) + "px)";
+        }
+      }, { passive: true });
+
+      detailMedia.addEventListener("touchend", function () {
+        if (!tracking) return;
+        tracking = false;
+        detailSheet.style.transition = "";
+        if (dy > 95 && Math.abs(dy) > Math.abs(dx) * 1.2) {
+          closeDetailModal();
+          return;
+        }
+        detailSheet.style.transform = "";
+        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          navigateDetailModal(dx < 0 ? 1 : -1);
+        }
+      }, { passive: true });
+
+      const favHeader = document.getElementById("favHeader");
+      const favSheet = document.getElementById("favSheet");
+      let fStartY = 0;
+      let fDy = 0;
+      let fTracking = false;
+
+      favHeader.addEventListener("touchstart", function (e) {
+        if (e.touches.length !== 1) return;
+        fStartY = e.touches[0].clientY;
+        fDy = 0;
+        fTracking = true;
+        favSheet.style.transition = "none";
+      }, { passive: true });
+
+      favHeader.addEventListener("touchmove", function (e) {
+        if (!fTracking || e.touches.length !== 1) return;
+        fDy = e.touches[0].clientY - fStartY;
+        if (fDy > 0) {
+          favSheet.style.transform = "translateY(" + Math.min(fDy, 220) + "px)";
+        }
+      }, { passive: true });
+
+      favHeader.addEventListener("touchend", function () {
+        if (!fTracking) return;
+        fTracking = false;
+        favSheet.style.transition = "";
+        if (fDy > 80) {
+          closeFavModal();
+          return;
+        }
+        favSheet.style.transform = "";
+      }, { passive: true });
+    })();
+
+    /* Back-to-top visibility & click */
+    const backToTopBtn = document.getElementById("backToTopBtn");
+    let scrollTicking = false;
+    window.addEventListener("scroll", function () {
+      if (scrollTicking) return;
+      scrollTicking = true;
+      window.requestAnimationFrame(function () {
+        backToTopBtn.classList.toggle("show", window.scrollY > 360);
+        scrollTicking = false;
+      });
+    }, { passive: true });
+
+    backToTopBtn.addEventListener("click", function () {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    /* Browser / Android back button closes open overlays */
+    window.addEventListener("popstate", function () {
+      if (!activeOverlay) return;
+      isPopstateClosing = true;
+      const toClose = activeOverlay;
+      if (toClose === "detail") closeDetailModal();
+      else if (toClose === "fav") closeFavModal();
+      else if (toClose === "search") closeSearchDropdown();
+      isPopstateClosing = false;
+    });
+
     document.addEventListener("keydown", function (e) {
+      const detailOpen = document.getElementById("imgModal").classList.contains("open");
       if (e.key === "Escape") {
         closeSearchDropdown();
         closeDetailModal();
         closeFavModal();
+      } else if (detailOpen && e.key === "ArrowLeft") {
+        navigateDetailModal(-1);
+      } else if (detailOpen && e.key === "ArrowRight") {
+        navigateDetailModal(1);
       }
     });
 
