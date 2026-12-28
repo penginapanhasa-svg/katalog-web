@@ -1377,49 +1377,15 @@
       gap: 8px;
     }
 
-    .promo-next-btn {
-      flex: 1;
-      min-height: 44px;
-      padding: 0 14px;
-      border: none;
-      border-radius: 10px;
-      background: linear-gradient(120deg, var(--primary), var(--primary-end));
-      color: #ffffff;
-      font-size: 0.84rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .promo-wa-btn {
-      flex: 1.2;
-      min-height: 44px;
-      padding: 0 14px;
-      border-radius: 10px;
-      background: var(--wa);
-      color: #ffffff;
-      text-decoration: none;
-      font-size: 0.84rem;
-      font-weight: 800;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      text-align: center;
-    }
-
-    .promo-wa-btn:active {
-      background: var(--wa-dark);
-    }
-
     .promo-dismiss-btn {
-      flex: 0 0 auto;
+      width: 100%;
       min-height: 44px;
-      padding: 0 14px;
+      padding: 0 16px;
       border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      background: rgba(255, 255, 255, 0.14);
       color: #ffffff;
-      font-size: 0.82rem;
+      font-size: 0.88rem;
       font-weight: 700;
       cursor: pointer;
     }
@@ -1817,9 +1783,7 @@
         <button type="button" id="promoNextBtn" class="modal-nav-btn modal-nav-next" aria-label="Poster berikutnya">›</button>
       </div>
       <div class="promo-lb-actions">
-        <button type="button" id="promoNextStepBtn" class="promo-next-btn">Lanjut ke Solusi →</button>
-        <a id="promoWaBtn" class="promo-wa-btn" href="#" target="_blank" rel="noopener">💬 Hubungi &amp; Titip Jual via WA</a>
-        <button type="button" id="promoDismissBtn" class="promo-dismiss-btn hidden">Tutup</button>
+        <button type="button" id="promoDismissBtn" class="promo-dismiss-btn">Tutup</button>
       </div>
     </div>
   </div>
@@ -1839,20 +1803,17 @@
       {
         src: "assets/promo-1-fakta.jpg",
         title: "1. Kenapa Declutter?",
-        alt: "Fakta Ilmiah: Tumpukan barang di rumah bikin stres — geser untuk solusinya",
-        nextLabel: "Lanjut ke Solusi →"
+        alt: "Fakta Ilmiah: Tumpukan barang di rumah bikin stres — geser untuk solusinya"
       },
       {
         src: "assets/promo-2-titip-jual.jpg",
         title: "2. Cara Titip Jual",
-        alt: "Barang berkualitas jangan disimpan aja, jual di Gudang Preloved — menerima perlengkapan bayi, tas & sepatu, Xkado",
-        nextLabel: "Lanjut Cara Hubungi →"
+        alt: "Barang berkualitas jangan disimpan aja, jual di Gudang Preloved — menerima perlengkapan bayi, tas & sepatu, Xkado"
       },
       {
         src: "assets/promo-3-hubungi-wa.jpg",
         title: "3. Hubungi Admin WA",
-        alt: "Yuk bersihkan rumah dan ubah jadi cuan — Hubungi Gudang Preloved 0822-5168-7375 area Pontianak & sekitarnya",
-        nextLabel: ""
+        alt: "Yuk bersihkan rumah dan ubah jadi cuan — Hubungi Gudang Preloved 0822-5168-7375 area Pontianak & sekitarnya"
       }
     ];
 
@@ -1995,11 +1956,6 @@
         "Halo Admin, apakah barang ini masih tersedia?\n\n" +
         "Nama Barang: " + (item.nama || "-") + "\n" +
         "Link Barang: " + linkBarang;
-      return "https://wa.me/" + WA_ADMIN + "?text=" + encodeURIComponent(pesan);
-    }
-
-    function getWaTitipJualUrl() {
-      const pesan = "Halo Admin Gudang Preloved, saya mau tanya info & cara titip jual barang preloved.";
       return "https://wa.me/" + WA_ADMIN + "?text=" + encodeURIComponent(pesan);
     }
 
@@ -2374,19 +2330,6 @@
         seg.classList.toggle("active", sIdx === currentPromoIndex);
         seg.classList.toggle("done", sIdx < currentPromoIndex);
       });
-
-      const nextStepBtn = document.getElementById("promoNextStepBtn");
-      const dismissBtn = document.getElementById("promoDismissBtn");
-      if (slide.nextLabel) {
-        nextStepBtn.textContent = slide.nextLabel;
-        nextStepBtn.classList.remove("hidden");
-        dismissBtn.classList.add("hidden");
-      } else {
-        nextStepBtn.classList.add("hidden");
-        dismissBtn.classList.remove("hidden");
-      }
-
-      document.getElementById("promoWaBtn").href = getWaTitipJualUrl();
     }
 
     function openPromoModal(idx) {
@@ -2788,9 +2731,6 @@
       navigatePromoModal(-1);
     });
     document.getElementById("promoNextBtn").addEventListener("click", function () {
-      navigatePromoModal(1);
-    });
-    document.getElementById("promoNextStepBtn").addEventListener("click", function () {
       navigatePromoModal(1);
     });
     document.getElementById("promoModal").addEventListener("click", function (e) {
