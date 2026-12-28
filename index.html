@@ -411,91 +411,9 @@
       color: #5a380c;
     }
 
-    /* Shopee Category Icon Rail */
-    .cat-section {
-      margin-top: 8px;
-      background: var(--surface);
-      padding: 12px 10px 10px;
-      border-top: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .cat-rail {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
-      padding-bottom: 2px;
-    }
-
-    .cat-rail::-webkit-scrollbar {
-      display: none;
-    }
-
-    .cat-tile {
-      flex: 0 0 auto;
-      min-width: 78px;
-      border: 1px solid #f0f0f0;
-      border-radius: 12px;
-      background: #ffffff;
-      padding: 8px 6px 7px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      cursor: pointer;
-      color: #374151;
-      transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
-    }
-
-    .cat-tile:active {
-      transform: scale(0.97);
-    }
-
-    .cat-tile.active {
-      border-color: var(--primary);
-      background: var(--primary-soft);
-      color: var(--primary);
-    }
-
-    .cat-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
-      background: #f6f6f6;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.25rem;
-    }
-
-    .cat-tile.active .cat-icon {
-      background: #ffffff;
-      box-shadow: 0 2px 6px rgba(238, 77, 45, 0.18);
-    }
-
-    .cat-label {
-      font-size: 0.74rem;
-      font-weight: 700;
-      line-height: 1.15;
-      text-align: center;
-      white-space: nowrap;
-    }
-
-    .cat-count {
-      font-size: 0.67rem;
-      color: var(--muted);
-      font-weight: 600;
-      line-height: 1;
-    }
-
-    .cat-tile.active .cat-count {
-      color: var(--primary);
-    }
-
     /* Shopee Sort & Result Bar */
     .sort-bar {
+      margin-top: 8px;
       position: sticky;
       top: calc(60px + env(safe-area-inset-top));
       z-index: 30;
@@ -1410,21 +1328,6 @@
         flex: 0 0 64px;
       }
 
-      .cat-section {
-        margin-top: 12px;
-        border-radius: 12px;
-        border: 1px solid var(--border);
-        padding: 14px 16px;
-      }
-
-      .cat-rail {
-        justify-content: center;
-      }
-
-      .cat-tile {
-        min-width: 104px;
-      }
-
       .sort-bar {
         top: 68px;
         margin-top: 12px;
@@ -1569,11 +1472,6 @@
       </div>
     </section>
 
-    <!-- Category Icon Rail -->
-    <section class="cat-section" aria-label="Kategori Barang">
-      <div class="cat-rail" id="categoryRail"></div>
-    </section>
-
     <!-- Sort & Result Bar -->
     <div class="sort-bar">
       <div class="sort-tabs" role="tablist" aria-label="Urutkan barang">
@@ -1698,25 +1596,13 @@
     const CATALOG_CACHE_KEY = "gp_catalog_cache_v1";
     const CATALOG_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
 
-    const CATEGORIES = [
-      { id: "Semua", label: "Semua", icon: "🛍️" },
-      { id: "Stroller", label: "Stroller", icon: "🛒" },
-      { id: "Car Seat", label: "Car Seat", icon: "🚗" },
-      { id: "Bouncer", label: "Bouncer", icon: "🪑" },
-      { id: "Pompa ASI", label: "Pompa ASI", icon: "🍼" },
-      { id: "Gendongan Bayi", label: "Gendongan", icon: "🤱" },
-      { id: "Lainnya", label: "Lainnya", icon: "🧸" }
-    ];
-
     let allItems = [];
     let availableItems = [];
     let displayedItems = [];
-    let activeCategory = "Semua";
     let activeSort = "newest";
     let currentModalItem = null;
     let currentModalIndex = -1;
     let currentModalToken = 0;
-    let hasLoadedData = false;
     let searchDebounceTimer = null;
     let favoriteKeys = loadJsonArray(FAVORITES_KEY);
     let recentSearches = loadJsonArray(RECENT_SEARCH_KEY);
@@ -1837,25 +1723,6 @@
       });
     }
 
-    function matchesCategory(item, category) {
-      if (category === "Semua") return true;
-      const nama = String(item.nama || "").toLowerCase();
-      const jenis = String(item.jenis || "").trim().toLowerCase();
-      const isCarSeat = jenis.replace(/\s+/g, "") === "carseat";
-      const isBouncer = jenis.includes("bouncer") || nama.includes("bouncer");
-      const isPompaAsi = jenis === "pompa asi" || nama.includes("pompa asi") || nama.includes("sedot asi");
-
-      if (category === "Stroller") return jenis === "stroller";
-      if (category === "Car Seat") return isCarSeat;
-      if (category === "Bouncer") return isBouncer;
-      if (category === "Pompa ASI") return isPompaAsi;
-      if (category === "Gendongan Bayi") return jenis === "gendongan bayi";
-      if (category === "Lainnya") {
-        return jenis !== "stroller" && jenis !== "gendongan bayi" && !isCarSeat && !isBouncer && !isPompaAsi;
-      }
-      return true;
-    }
-
     function getItemLink(item) {
       const baseUrl = window.location.href.split("?")[0].split("#")[0];
       return baseUrl + "?barang=" + encodeURIComponent(item.nama || "");
@@ -1951,44 +1818,9 @@
       }
     }
 
-    function renderCategoryRail() {
-      const rail = document.getElementById("categoryRail");
-      const cats = CATEGORIES.map(function (cat) {
-        const count = availableItems.filter(function (item) {
-          return matchesCategory(item, cat.id);
-        }).length;
-        return { cat: cat, count: count };
-      }).filter(function (entry) {
-        if (!hasLoadedData || entry.cat.id === "Semua" || entry.cat.id === activeCategory) return true;
-        return entry.count > 0;
-      });
-
-      rail.innerHTML = cats.map(function (entry) {
-        const cat = entry.cat;
-        const count = entry.count;
-        const isActive = activeCategory === cat.id;
-        return (
-          '<button type="button" class="cat-tile ' + (isActive ? "active" : "") + '" data-cat="' + escapeHtml(cat.id) + '">' +
-            '<span class="cat-icon" aria-hidden="true">' + cat.icon + "</span>" +
-            '<span class="cat-label">' + escapeHtml(cat.label) + "</span>" +
-            '<span class="cat-count">' + count + "</span>" +
-          "</button>"
-        );
-      }).join("");
-    }
-
-    function setCategory(category) {
-      activeCategory = category || "Semua";
-      renderCategoryRail();
-      filterData();
-      scrollToSortBarIfNeeded();
-    }
-
     function resetAllFilters() {
       document.getElementById("keyword").value = "";
       document.getElementById("clearSearchBtn").classList.add("hidden");
-      activeCategory = "Semua";
-      renderCategoryRail();
       closeSearchDropdown();
       filterData();
     }
@@ -1996,9 +1828,6 @@
     function renderActiveFilterBar(keywordRaw) {
       const bar = document.getElementById("activeFilterBar");
       const chips = [];
-      if (activeCategory !== "Semua") {
-        chips.push('<span class="filter-chip">Kategori: ' + escapeHtml(activeCategory) + "</span>");
-      }
       if (keywordRaw) {
         chips.push('<span class="filter-chip">Cari: "' + escapeHtml(keywordRaw) + '"</span>');
       }
@@ -2021,7 +1850,7 @@
       document.getElementById("clearSearchBtn").classList.toggle("hidden", !keywordRaw);
 
       let filtered = availableItems.filter(function (item) {
-        return matchesQuery(item, keywordRaw) && matchesCategory(item, activeCategory);
+        return matchesQuery(item, keywordRaw);
       });
 
       if (activeSort === "newest") {
@@ -2352,12 +2181,10 @@
       availableItems = allItems.filter(function (item) {
         return !isItemSold(item);
       });
-      hasLoadedData = true;
 
       document.getElementById("loader").classList.add("hidden");
       document.getElementById("shopItemCount").textContent = availableItems.length + " barang tersedia";
 
-      renderCategoryRail();
       syncFavBadges();
       filterData();
 
@@ -2492,12 +2319,6 @@
           openDetailModal(item);
         }
       }
-    });
-
-    document.getElementById("categoryRail").addEventListener("click", function (e) {
-      const tile = e.target.closest("[data-cat]");
-      if (!tile) return;
-      setCategory(tile.getAttribute("data-cat"));
     });
 
     document.querySelectorAll(".sort-tab").forEach(function (tab) {
@@ -2742,7 +2563,6 @@
       }
     });
 
-    renderCategoryRail();
     syncFavBadges();
     loadCatalog();
   </script>
