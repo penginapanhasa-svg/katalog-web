@@ -3,823 +3,2245 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#fff8e9">
-  <title>Katalog Barang Gudang Preloved</title>
+  <meta name="theme-color" content="#ee4d2d">
+  <title>Katalog Gudang Preloved</title>
   <style>
+    :root {
+      --primary: #ee4d2d;
+      --primary-end: #ff6b35;
+      --primary-soft: #fff1ee;
+      --wa: #1faa59;
+      --wa-dark: #16904b;
+      --bg: #f5f5f5;
+      --surface: #ffffff;
+      --text: #222222;
+      --muted: #6b7280;
+      --border: #ededed;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
     }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       margin: 0;
-      padding: 0 0 calc(28px + env(safe-area-inset-bottom)) 0;
+      padding: 0 0 calc(76px + env(safe-area-inset-bottom));
+      min-height: 100dvh;
       overflow-x: clip;
-      background: linear-gradient(145deg, #fff9f3 0%, #fff7fb 52%, #f6f5ff 100%);
-      color: #43364a;
+      background: var(--bg);
+      color: var(--text);
     }
-    button, a {
+
+    button, a, input {
+      font-family: inherit;
       touch-action: manipulation;
     }
 
-    /* Bagian Atas: Judul, Tombol WA & Info Rekening */
-    .top-banner {
-      position: relative;
-      overflow: hidden;
-      background: linear-gradient(125deg, #fff8e9 0%, #fff1f7 56%, #f3f0ff 100%);
-      padding: calc(12px + env(safe-area-inset-top)) 14px 12px;
-      text-align: center;
-      border-bottom: 1px solid #f1dce9;
+    .hidden {
+      display: none !important;
     }
-    .top-banner::before,
-    .top-banner::after {
-      position: absolute;
-      width: 170px;
-      height: 170px;
-      border-radius: 50%;
-      content: "";
-      pointer-events: none;
-      opacity: 0.45;
+
+    /* Sticky Shopee-Style Top Search Header */
+    .sp-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: linear-gradient(125deg, #ee4d2d 0%, #ff6b35 100%);
+      padding: calc(10px + env(safe-area-inset-top)) 12px 10px;
+      box-shadow: 0 2px 10px rgba(238, 77, 45, 0.25);
     }
-    .top-banner::before {
-      top: -105px;
-      left: -55px;
-      background: #fbcfe8;
-    }
-    .top-banner::after {
-      right: -55px;
-      bottom: -125px;
-      background: #c4b5fd;
-    }
-    .brand-logo {
-      position: relative;
-      z-index: 1;
-      display: block;
-      width: min(168px, 46vw);
-      aspect-ratio: 1.35;
-      object-fit: cover;
-      object-position: center;
-      margin: 0 auto 8px;
-      border: 4px solid #ffffff;
-      border-radius: 24px;
-      background: #ffffff;
-      box-shadow: 0 8px 20px rgba(91, 59, 88, 0.16);
-    }
-    h1 {
-      position: relative;
-      z-index: 1;
-      margin: 0 0 4px;
-      font-size: clamp(1.35rem, 3vw, 1.8rem);
-      color: #5b3b58;
-    }
-    .hero-note {
-      position: relative;
-      z-index: 1;
-      margin: 0 0 14px;
-      color: #8b627e;
-      font-size: 0.92rem;
-    }
-    .info-bar {
-      position: relative;
-      z-index: 1;
-      max-width: 680px;
+
+    .sp-header-inner {
+      max-width: 1120px;
       margin: 0 auto;
       display: flex;
-      flex-direction: column;
       align-items: center;
       gap: 8px;
+      position: relative;
     }
-    .wa-btn {
+
+    .search-shell {
+      flex: 1;
+      min-width: 0;
+      position: relative;
+      display: flex;
+      align-items: center;
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 0 8px 0 10px;
+      height: 40px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    .search-icon {
+      flex: 0 0 auto;
+      width: 18px;
+      height: 18px;
+      color: #ee4d2d;
+      margin-right: 7px;
+      pointer-events: none;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 16px;
+      line-height: 1.2;
+      padding: 6px 0;
+    }
+
+    .search-input::placeholder {
+      color: #9ca3af;
+      font-size: 0.92rem;
+    }
+
+    .search-clear {
+      flex: 0 0 auto;
+      width: 28px;
+      height: 28px;
+      border: none;
+      border-radius: 50%;
+      background: #f3f4f6;
+      color: #6b7280;
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .search-clear:active {
+      background: #e5e7eb;
+    }
+
+    .header-icon-btn {
+      position: relative;
+      flex: 0 0 auto;
+      width: 40px;
+      height: 40px;
+      border: none;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      text-decoration: none;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      min-height: 44px;
-      background: #25d366;
-      color: #ffffff;
-      text-decoration: none;
-      font-weight: 700;
-      font-size: 0.92rem;
-      padding: 10px 20px;
+      font-size: 1.18rem;
+      cursor: pointer;
+    }
+
+    .header-icon-btn:active {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .icon-badge {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
       border-radius: 999px;
-      box-shadow: 0 4px 12px rgba(37, 160, 95, 0.2);
-      transition: background 0.15s ease, transform 0.1s ease;
-    }
-    .wa-btn:hover {
-      background: #1ebe5d;
-    }
-    .wa-btn:active {
-      transform: scale(0.98);
-    }
-    .rek-box {
-      background: rgba(255, 255, 255, 0.78);
-      border: 1px solid #f4d8a8;
-      color: #806344;
-      font-size: 0.84rem;
-      line-height: 1.4;
-      padding: 9px 14px;
-      border-radius: 14px;
-      width: 100%;
-    }
-    .rek-box strong {
-      color: #68462e;
+      background: #ffffff;
+      color: var(--primary);
+      font-size: 0.68rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
     }
 
-    /* Pencarian & Tab Kategori Menempel (Sticky) */
-    .sticky-controls {
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      background: rgba(255, 249, 253, 0.94);
-      backdrop-filter: blur(8px);
-      padding: 12px 14px;
-      border-bottom: 1px solid #f1dce9;
-    }
-    .search-box {
-      max-width: 480px;
-      margin: 0 auto 10px;
-      display: block;
-      width: 100%;
-      padding: 11px 16px;
-      border: 1px solid #ead8e5;
-      border-radius: 14px;
-      font-size: 16px;
-      background: rgba(255, 255, 255, 0.94);
-      outline: none;
-    }
-    .search-box:focus {
-      border-color: #e879a5;
-      box-shadow: 0 0 0 3px rgba(232, 121, 165, 0.14);
+    /* Search Suggestion Dropdown */
+    .search-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 44;
+      background: rgba(15, 23, 42, 0.35);
     }
 
-    /* Tab Kategori */
-    .tabs {
+    .search-dropdown {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      right: 0;
+      z-index: 60;
+      max-height: min(68dvh, 460px);
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: 14px;
+      border: 1px solid #f0e4e1;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.18);
+      padding: 12px;
+    }
+
+    .dd-section + .dd-section {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .dd-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .dd-clear-btn {
+      border: none;
+      background: transparent;
+      color: var(--primary);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+
+    .dd-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .dd-chip {
+      min-height: 32px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid #ececec;
+      background: #f9fafb;
+      color: #374151;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .dd-chip:active {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .dd-item {
+      width: 100%;
+      border: none;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 6px;
+      border-radius: 10px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .dd-item:hover,
+    .dd-item:active {
+      background: #fff6f4;
+    }
+
+    .dd-thumb {
+      width: 42px;
+      height: 42px;
+      flex: 0 0 42px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: #f3f4f6;
+      border: 1px solid #efefef;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+    }
+
+    .dd-item-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .dd-item-name {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .dd-item-cat {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .dd-empty {
+      padding: 12px 6px;
+      text-align: center;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    /* Main Page Shell */
+    .page-wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    /* Compact Shopee Shop Profile Card */
+    .shop-card {
+      background: var(--surface);
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .shop-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .shop-logo {
+      width: 52px;
+      height: 52px;
+      flex: 0 0 52px;
+      border-radius: 14px;
+      object-fit: cover;
+      border: 1px solid #f0e6e4;
+      background: #ffffff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    .shop-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .shop-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .shop-name {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .shop-badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .shop-sub {
+      margin: 3px 0 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .shop-dot {
+      color: #d1d5db;
+    }
+
+    .shop-chat-btn {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 38px;
+      padding: 0 13px;
+      border-radius: 8px;
+      border: 1.5px solid var(--primary);
+      background: #ffffff;
+      color: var(--primary);
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .shop-chat-btn:active {
+      background: var(--primary-soft);
+    }
+
+    .rek-strip {
+      margin-top: 10px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: #fff8eb;
+      border: 1px solid #fde6b8;
+      color: #7c5218;
+      font-size: 0.78rem;
+      line-height: 1.35;
+    }
+
+    .rek-strip strong {
+      color: #5a380c;
+    }
+
+    /* Shopee Category Icon Rail */
+    .cat-section {
+      margin-top: 8px;
+      background: var(--surface);
+      padding: 12px 10px 10px;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .cat-rail {
       display: flex;
       gap: 8px;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
-      max-width: 1100px;
-      margin: 0 auto;
-      padding-bottom: 2px;
       scrollbar-width: none;
-    }
-    .tabs::-webkit-scrollbar {
-      display: none;
-    }
-    .tab-btn {
-      flex: 0 0 auto;
-      min-height: 38px;
-      padding: 8px 16px;
-      border: 1px solid #ecdce7;
-      border-radius: 999px;
-      background: #ffffff;
-      color: #705b6d;
-      font-size: 0.88rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .tab-btn:hover {
-      border-color: #e879a5;
-      color: #be4f80;
-    }
-    .tab-btn.active {
-      background: linear-gradient(100deg, #e879a5, #a78bfa);
-      border-color: transparent;
-      color: #ffffff;
+      padding-bottom: 2px;
     }
 
-    .container {
-      max-width: 1100px;
-      margin: 20px auto 0;
-      padding: 0 12px;
+    .cat-rail::-webkit-scrollbar {
+      display: none;
     }
+
+    .cat-tile {
+      flex: 0 0 auto;
+      min-width: 78px;
+      border: 1px solid #f0f0f0;
+      border-radius: 12px;
+      background: #ffffff;
+      padding: 8px 6px 7px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      color: #374151;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+    }
+
+    .cat-tile:active {
+      transform: scale(0.97);
+    }
+
+    .cat-tile.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .cat-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: #f6f6f6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+    }
+
+    .cat-tile.active .cat-icon {
+      background: #ffffff;
+      box-shadow: 0 2px 6px rgba(238, 77, 45, 0.18);
+    }
+
+    .cat-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      line-height: 1.15;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .cat-count {
+      font-size: 0.67rem;
+      color: var(--muted);
+      font-weight: 600;
+      line-height: 1;
+    }
+
+    .cat-tile.active .cat-count {
+      color: var(--primary);
+    }
+
+    /* Shopee Sort & Result Bar */
+    .sort-bar {
+      position: sticky;
+      top: calc(60px + env(safe-area-inset-top));
+      z-index: 30;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .sort-tabs {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .sort-tab {
+      position: relative;
+      border: none;
+      background: transparent;
+      color: #4b5563;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 11px 12px;
+      min-height: 42px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .sort-tab.active {
+      color: var(--primary);
+      font-weight: 800;
+    }
+
+    .sort-tab.active::after {
+      content: "";
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 0;
+      height: 2.5px;
+      border-radius: 2px 2px 0 0;
+      background: var(--primary);
+    }
+
+    .result-count {
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-weight: 600;
+      white-space: nowrap;
+      padding-right: 2px;
+    }
+
+    /* Active Filter Chip Bar */
+    .active-filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 8px 10px 0;
+    }
+
+    .filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid #f7c5ba;
+      color: var(--primary);
+      font-size: 0.76rem;
+      font-weight: 700;
+      max-width: 100%;
+    }
+
+    .filter-chip-reset {
+      border: none;
+      background: transparent;
+      color: #4b5563;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    /* Product Grid (Shopee 2-col Mobile) */
+    .catalog-wrap {
+      padding: 8px 8px 14px;
+    }
+
     .grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
+      gap: 8px;
     }
+
     .card {
-      background: linear-gradient(155deg, #ffffff 35%, #fff9fc 100%);
-      border-radius: 19px;
-      padding: 11px;
-      border: 1px solid #f2deeb;
-      box-shadow: 0 5px 16px rgba(111, 71, 105, 0.07);
+      background: var(--surface);
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #efefef;
+      box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
       min-width: 0;
       position: relative;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
+
     @media (hover: hover) {
       .card:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 10px 24px rgba(111, 71, 105, 0.13);
-      }
-      .img-wrap:hover img {
-        transform: scale(1.035);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
       }
     }
-    .card.sold {
-      opacity: 0.85;
-    }
-    .card.sold h3 {
-      color: #dc2626;
-      text-decoration: line-through;
-      text-decoration-thickness: 2px;
-    }
+
     .img-wrap {
       position: relative;
       width: 100%;
       aspect-ratio: 1 / 1;
-      border: 3px solid #ffffff;
-      border-radius: 15px;
+      background: #f6f6f6;
       overflow: hidden;
-      margin-bottom: 11px;
-      background: linear-gradient(135deg, #ffe4ec, #e0f2fe 55%, #fef3c7);
-      cursor: zoom-in;
-      box-shadow: 0 3px 10px rgba(107, 73, 104, 0.12);
+      cursor: pointer;
     }
+
     .img-wrap img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
-      border-radius: 11px;
-      transition: transform 0.35s ease;
     }
-    .photo-heart {
-      position: absolute;
-      top: 8px;
-      left: 8px;
-      display: grid;
-      width: 27px;
-      height: 27px;
-      place-items: center;
-      border: 1px solid rgba(255, 255, 255, 0.8);
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.88);
-      color: #ec6b9b;
-      font-size: 0.82rem;
-      line-height: 1;
-      box-shadow: 0 2px 7px rgba(91, 59, 88, 0.12);
-      pointer-events: none;
-    }
-    .img-wrap:active img {
-      transform: scale(0.98);
-    }
-    .zoom-hint {
-      position: absolute;
-      right: 6px;
-      bottom: 6px;
-      background: rgba(255, 255, 255, 0.9);
-      color: #70506a;
-      font-size: 11px;
-      padding: 3px 6px;
-      border-radius: 999px;
-      pointer-events: none;
-      box-shadow: 0 2px 7px rgba(91, 59, 88, 0.12);
-    }
+
     .no-img {
       width: 100%;
-      aspect-ratio: 1 / 1;
-      flex-direction: column;
-      gap: 4px;
-      border: 1px dashed #e8bfd5;
-      border-radius: 15px;
-      margin-bottom: 11px;
-      background: linear-gradient(135deg, #fff0f5, #f1edff);
-      color: #987b95;
+      height: 100%;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      font-size: 0.85rem;
+      gap: 4px;
+      background: linear-gradient(135deg, #fff5f3, #f5f5f5);
+      color: #9ca3af;
+      font-size: 0.76rem;
       text-align: center;
-      padding: 8px;
+      padding: 10px;
+      cursor: pointer;
     }
+
     .no-img::before {
       content: "🧸";
-      font-size: 1.8rem;
-    }
-    .card h3 {
-      margin: 0 0 6px 0;
-      font-size: 0.95rem;
-      line-height: 1.35;
-      color: #513e52;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-    .card-desc {
-      margin: 0 0 8px 0;
-      font-size: 0.78rem;
-      line-height: 1.4;
-      color: #7c6479;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-      word-break: break-word;
-      cursor: pointer;
-    }
-    .card-footer {
-      margin-top: auto;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      margin-bottom: 8px;
-    }
-    .sold-text {
-      color: #dc2626;
-      font-weight: 700;
-      font-size: 0.75rem;
-      background: #fee2e2;
-      padding: 2px 7px;
-      border-radius: 6px;
+      font-size: 1.9rem;
     }
 
-    /* Tombol WA per Barang */
-    .card-wa-btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      width: 100%;
-      min-height: 40px;
-      padding: 9px 10px;
-      border: none;
-      border-radius: 12px;
-      background: linear-gradient(110deg, #22c55e, #16a765);
-      color: #ffffff;
-      text-decoration: none;
-      font-size: 0.84rem;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 4px 10px rgba(34, 197, 94, 0.18);
-      transition: background 0.15s ease, transform 0.15s ease;
-    }
-    .card-wa-btn:hover {
-      background: linear-gradient(110deg, #16a765, #128c58);
-      transform: translateY(-1px);
-    }
-    .card-wa-btn.disabled {
-      background: #e2e8f0;
-      color: #94a3b8;
-      cursor: not-allowed;
-    }
-
-    #loader {
-      max-width: 340px;
-      margin: 40px auto;
-      padding: 24px 20px;
-      border: 1px solid #e2e8f0;
-      border-radius: 18px;
-      background: #ffffff;
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
-      text-align: center;
-      color: #64748b;
-    }
-    .loader-icon {
-      display: block;
-      margin-bottom: 10px;
-      font-size: 2rem;
-      animation: loader-bounce 1s ease-in-out infinite;
-    }
-    .loader-message {
-      margin-bottom: 16px;
-      color: #334155;
-      font-weight: 600;
-    }
-    .loader-track {
-      height: 10px;
-      overflow: hidden;
-      border-radius: 999px;
-      background: #f1f5f9;
-    }
-    .loader-progress {
-      width: 38%;
-      height: 100%;
-      border-radius: inherit;
-      background: linear-gradient(90deg, #86efac, #22c55e, #facc15);
-      animation: loader-slide 1.4s ease-in-out infinite;
-    }
-    @keyframes loader-slide {
-      from { transform: translateX(-110%); }
-      to { transform: translateX(270%); }
-    }
-    @keyframes loader-bounce {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-5px); }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .loader-icon,
-      .loader-progress,
-      .card,
-      .img-wrap img,
-      .card-wa-btn {
-        animation: none;
-        transition: none;
-      }
-      .loader-progress {
-        width: 100%;
-      }
-    }
-
-    @media (min-width: 640px) {
-      h1 { font-size: 1.75rem; }
-      .info-bar {
-        flex-direction: row;
-        justify-content: center;
-        flex-wrap: wrap;
-      }
-      .rek-box {
-        width: auto;
-        font-size: 0.9rem;
-      }
-      .tabs { justify-content: center; }
-      .container { padding: 0 20px; margin-top: 20px; }
-      .grid {
-        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-        gap: 18px;
-      }
-      .card { padding: 13px; }
-      .card h3 { font-size: 1.05rem; }
-      .card-desc { font-size: 0.84rem; }
-      .sold-text { font-size: 0.85rem; padding: 3px 8px; }
-      .card-wa-btn { font-size: 0.9rem; padding: 9px 12px; }
-    }
-
-    /* Modal Perbesar Gambar */
-    .modal {
-      display: none;
-      position: fixed;
-      inset: 0;
-      height: 100dvh;
-      z-index: 1000;
-      background: rgba(15, 23, 42, 0.92);
-      padding: calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
-      overflow-y: auto;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-    }
-    .modal.open {
-      display: flex;
-    }
-    .modal-close {
+    .card-cat-tag {
       position: absolute;
-      top: calc(12px + env(safe-area-inset-top));
-      right: 14px;
-      width: 44px;
-      height: 44px;
+      top: 6px;
+      left: 6px;
+      max-width: calc(100% - 50px);
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: rgba(238, 77, 45, 0.92);
+      color: #ffffff;
+      font-size: 0.66rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      pointer-events: none;
+    }
+
+    .fav-btn {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 34px;
+      height: 34px;
       border: none;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.2);
-      color: #ffffff;
-      font-size: 26px;
+      background: rgba(255, 255, 255, 0.92);
+      color: #9ca3af;
+      font-size: 1rem;
       line-height: 1;
-      cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
     }
-    .modal-img {
-      max-width: 100%;
-      max-height: 60vh;
-      max-height: 60dvh;
-      border-radius: 10px;
-      border: 5px solid #ffffff;
-      object-fit: contain;
-      background: #fff8fc;
-      box-shadow: 0 14px 38px rgba(0, 0, 0, 0.42);
+
+    .fav-btn.active {
+      color: #ee4d2d;
+      background: #fff5f3;
     }
-    .modal-caption {
-      margin-top: 14px;
-      text-align: center;
-      color: #f8fafc;
-      width: min(100%, 480px);
-      max-width: 100%;
+
+    .fav-btn:active {
+      transform: scale(0.92);
     }
-    .modal-desc {
-      display: none;
-      margin: 8px auto 0;
-      padding: 10px 14px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      color: #f1f5f9;
-      font-size: 0.88rem;
-      line-height: 1.5;
-      text-align: left;
-      white-space: pre-line;
-      word-break: break-word;
-      max-height: 24dvh;
-      overflow-y: auto;
+
+    .card-body {
+      padding: 8px 8px 9px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-width: 0;
     }
-    .modal-title {
-      font-size: 1.05rem;
+
+    .card-title {
+      margin: 0;
+      font-size: 0.86rem;
       font-weight: 600;
-      margin-bottom: 4px;
+      line-height: 1.32;
+      color: var(--text);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-height: 2.27em;
+      cursor: pointer;
     }
-    .modal-title.sold-title {
-      color: #f87171;
-      text-decoration: line-through;
+
+    .card-desc {
+      margin: 4px 0 0;
+      font-size: 0.74rem;
+      line-height: 1.3;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
     }
-    .modal-sold {
+
+    .card-tags {
+      margin: 6px 0 8px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .mini-tag {
       display: inline-block;
-      margin-left: 8px;
-      font-size: 0.8rem;
+      padding: 1px 6px;
+      border-radius: 3px;
+      font-size: 0.66rem;
       font-weight: 700;
-      color: #ffffff;
-      background: #dc2626;
-      padding: 2px 8px;
-      border-radius: 6px;
     }
-    .modal-wa-btn {
-      display: inline-flex;
+
+    .mini-tag-preloved {
+      color: var(--primary);
+      border: 1px solid #f7c5ba;
+      background: var(--primary-soft);
+    }
+
+    .mini-tag-ready {
+      color: #15803d;
+      border: 1px solid #bbf7d0;
+      background: #f0fdf4;
+    }
+
+    .card-wa-btn {
+      margin-top: auto;
+      display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      min-height: 46px;
-      width: min(100%, 320px);
-      margin-top: 12px;
-      padding: 10px 20px;
-      border-radius: 999px;
-      background: #25d366;
+      gap: 5px;
+      width: 100%;
+      min-height: 36px;
+      padding: 7px 8px;
+      border: none;
+      border-radius: 7px;
+      background: var(--wa);
       color: #ffffff;
       text-decoration: none;
-      font-size: 0.92rem;
+      font-size: 0.8rem;
       font-weight: 700;
     }
+
+    .card-wa-btn:active {
+      background: var(--wa-dark);
+    }
+
+    /* Skeleton Loader */
+    .skeleton-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .skeleton-card {
+      background: #ffffff;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #efefef;
+    }
+
+    .skeleton-img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: linear-gradient(90deg, #f1f1f1 25%, #e7e7e7 50%, #f1f1f1 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.2s ease-in-out infinite;
+    }
+
+    .skeleton-lines {
+      padding: 9px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .skeleton-line {
+      height: 11px;
+      border-radius: 4px;
+      background: linear-gradient(90deg, #f1f1f1 25%, #e7e7e7 50%, #f1f1f1 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.2s ease-in-out infinite;
+    }
+
+    .skeleton-line.short {
+      width: 58%;
+    }
+
+    .skeleton-line.btn {
+      height: 32px;
+      border-radius: 7px;
+    }
+
+    @keyframes shimmer {
+      from { background-position: 200% 0; }
+      to { background-position: -200% 0; }
+    }
+
+    /* Empty & Error State */
+    .empty-state {
+      grid-column: 1 / -1;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 36px 18px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .empty-icon {
+      font-size: 2.4rem;
+      margin-bottom: 8px;
+    }
+
+    .empty-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .empty-sub {
+      font-size: 0.84rem;
+      margin-bottom: 14px;
+    }
+
+    .empty-btn {
+      min-height: 40px;
+      padding: 0 18px;
+      border: none;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Footer */
     .site-footer {
-      max-width: 1100px;
-      margin: 28px auto 0;
-      padding: 12px 16px 0;
+      max-width: 1120px;
+      margin: 12px auto 0;
+      padding: 10px 16px 16px;
       text-align: center;
     }
+
     .admin-link {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-height: 40px;
-      font-size: 0.82rem;
-      color: #987b95;
+      min-height: 38px;
+      font-size: 0.78rem;
+      color: #6b7280;
       text-decoration: none;
-      padding: 8px 16px;
+      padding: 6px 14px;
       border-radius: 999px;
-      border: 1px solid #f1dce9;
-      background: rgba(255, 255, 255, 0.72);
-      transition: color 0.15s ease, border-color 0.15s ease;
+      border: 1px solid #e5e7eb;
+      background: #ffffff;
     }
+
     .admin-link:hover {
-      color: #be4f80;
-      border-color: #e879a5;
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    /* Mobile Bottom Navigation Bar */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 4px 4px calc(6px + env(safe-area-inset-bottom));
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid #e5e7eb;
+      box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.06);
+    }
+
+    .bnav-item {
+      position: relative;
+      border: none;
+      background: transparent;
+      color: #6b7280;
+      text-decoration: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-height: 50px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .bnav-item.active,
+    .bnav-item:active {
+      color: var(--primary);
+    }
+
+    .bnav-icon {
+      font-size: 1.18rem;
+      line-height: 1.1;
+    }
+
+    .bnav-badge {
+      position: absolute;
+      top: 4px;
+      left: calc(50% + 6px);
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 0.64rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Product Detail Sheet Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(15, 23, 42, 0.65);
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .detail-sheet {
+      width: 100%;
+      max-width: 560px;
+      max-height: 92dvh;
+      background: #ffffff;
+      border-radius: 18px 18px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 -10px 36px rgba(0, 0, 0, 0.28);
+    }
+
+    .sheet-scroll {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      flex: 1;
+    }
+
+    .detail-media {
+      position: relative;
+      width: 100%;
+      background: #f5f5f5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 140px;
+    }
+
+    .detail-img {
+      width: 100%;
+      max-height: 56dvh;
+      object-fit: contain;
+      display: block;
+      background: #f8f8f8;
+    }
+
+    .detail-top-actions {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .sheet-round-btn {
+      pointer-events: auto;
+      width: 40px;
+      height: 40px;
+      border: none;
+      border-radius: 50%;
+      background: rgba(17, 24, 39, 0.58);
+      color: #ffffff;
+      font-size: 1.15rem;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .detail-content {
+      padding: 14px 16px 18px;
+    }
+
+    .detail-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .detail-title {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 800;
+      line-height: 1.32;
+      color: var(--text);
+    }
+
+    .detail-info-box {
+      margin-top: 12px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      background: #fafafa;
+      border: 1px solid #efefef;
+    }
+
+    .detail-info-label {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .detail-desc {
+      margin: 0;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      color: #374151;
+      white-space: pre-line;
+    }
+
+    .detail-rek-note {
+      margin-top: 12px;
+      padding: 9px 11px;
+      border-radius: 8px;
+      background: #fff8eb;
+      border: 1px solid #fde6b8;
+      font-size: 0.78rem;
+      line-height: 1.4;
+      color: #7c5218;
+    }
+
+    .sheet-footer {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px calc(12px + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--border);
+      background: #ffffff;
+    }
+
+    .sheet-fav-btn {
+      flex: 0 0 auto;
+      min-width: 108px;
+      min-height: 46px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1.5px solid #e5e7eb;
+      background: #ffffff;
+      color: #374151;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .sheet-fav-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .sheet-wa-btn {
+      flex: 1;
+      min-height: 46px;
+      padding: 0 16px;
+      border-radius: 10px;
+      background: var(--wa);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 0.92rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    /* Favorites Sheet Modal */
+    .fav-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .fav-header h3 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .fav-close {
+      width: 36px;
+      height: 36px;
+      border: none;
+      border-radius: 50%;
+      background: #f3f4f6;
+      color: #374151;
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .fav-list {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .fav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px;
+      border-radius: 10px;
+      border: 1px solid #efefef;
+      background: #fafafa;
+    }
+
+    .fav-thumb {
+      width: 56px;
+      height: 56px;
+      flex: 0 0 56px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: #eeeeee;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      cursor: pointer;
+    }
+
+    .fav-info {
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .fav-name {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .fav-cat {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .fav-remove {
+      border: none;
+      background: #fee2e2;
+      color: #b91c1c;
+      min-height: 34px;
+      padding: 0 10px;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(74px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(14px);
+      z-index: 1500;
+      max-width: min(92vw, 380px);
+      padding: 10px 16px;
+      border-radius: 10px;
+      background: rgba(34, 34, 34, 0.94);
+      color: #ffffff;
+      font-size: 0.84rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Tablet / Desktop Enhancements */
+    @media (min-width: 640px) {
+      body {
+        padding-bottom: 32px;
+      }
+
+      .sp-header {
+        padding: 12px 20px;
+      }
+
+      .search-shell {
+        height: 44px;
+      }
+
+      .shop-card {
+        margin-top: 12px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        padding: 16px 20px;
+      }
+
+      .shop-logo {
+        width: 64px;
+        height: 64px;
+        flex: 0 0 64px;
+      }
+
+      .cat-section {
+        margin-top: 12px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        padding: 14px 16px;
+      }
+
+      .cat-rail {
+        justify-content: center;
+      }
+
+      .cat-tile {
+        min-width: 104px;
+      }
+
+      .sort-bar {
+        top: 68px;
+        margin-top: 12px;
+        border-radius: 10px 10px 0 0;
+        border: 1px solid var(--border);
+        padding: 0 16px;
+      }
+
+      .catalog-wrap {
+        padding: 12px 0 18px;
+      }
+
+      .grid,
+      .skeleton-grid {
+        grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+        gap: 14px;
+      }
+
+      .card-title {
+        font-size: 0.92rem;
+      }
+
+      .bottom-nav {
+        display: none;
+      }
+
+      .toast {
+        bottom: 24px;
+      }
+
+      .modal-backdrop {
+        align-items: center;
+        padding: 18px;
+      }
+
+      .detail-sheet {
+        border-radius: 16px;
+        max-height: 88dvh;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .skeleton-img,
+      .skeleton-line,
+      .card,
+      .toast {
+        animation: none;
+        transition: none;
+      }
+      html {
+        scroll-behavior: auto;
+      }
     }
   </style>
 </head>
 <body>
-  <div class="top-banner">
-    <img class="brand-logo" src="logo_gudang_preloved.png" alt="Logo Gudang Preloved">
-    <h1>Katalog Barang Gudang Preloved</h1>
-    <p class="hero-note">Barang pilihan untuk menemani si kecil tumbuh ✨</p>
-    <div class="info-bar">
-      <a class="wa-btn" href="https://wa.me/6282251687375?text=Halo%20Admin%2C%20saya%20mau%20tanya%20barang%20di%20Katalog%20Gudang%20Preloved" target="_blank" rel="noopener">
-        💬 Hubungi WA Admin (0822-5168-7375)
-      </a>
-      <div class="rek-box">
+  <!-- Sticky Shopee-Style Top Search Header -->
+  <header class="sp-header">
+    <div class="sp-header-inner">
+      <div class="search-shell">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="m20 20-3.5-3.5"></path>
+        </svg>
+        <input
+          type="search"
+          id="keyword"
+          class="search-input"
+          placeholder="Cari stroller, car seat, bouncer..."
+          autocomplete="off"
+          enterkeyhint="search"
+          aria-label="Cari barang di katalog"
+        >
+        <button type="button" id="clearSearchBtn" class="search-clear hidden" aria-label="Hapus pencarian">&times;</button>
+      </div>
+
+      <button type="button" id="headerFavBtn" class="header-icon-btn" aria-label="Lihat barang favorit">
+        <span aria-hidden="true">♡</span>
+        <span id="headerFavBadge" class="icon-badge hidden">0</span>
+      </button>
+
+      <a
+        class="header-icon-btn"
+        href="https://wa.me/6282251687375?text=Halo%20Admin%2C%20saya%20mau%20tanya%20barang%20di%20Katalog%20Gudang%20Preloved"
+        target="_blank"
+        rel="noopener"
+        aria-label="Chat WhatsApp Admin"
+      >💬</a>
+
+      <!-- Search Suggestion Dropdown -->
+      <div id="searchDropdown" class="search-dropdown hidden" role="listbox" aria-label="Saran pencarian"></div>
+    </div>
+  </header>
+
+  <div id="searchBackdrop" class="search-backdrop hidden"></div>
+
+  <main class="page-wrap">
+    <!-- Shop Profile Banner -->
+    <section class="shop-card">
+      <div class="shop-row">
+        <img class="shop-logo" src="logo_gudang_preloved.png" alt="Logo Gudang Preloved">
+        <div class="shop-meta">
+          <div class="shop-title-row">
+            <h1 class="shop-name">Gudang Preloved</h1>
+            <span class="shop-badge">PILIHAN</span>
+          </div>
+          <p class="shop-sub">
+            <span id="shopItemCount">Memuat stok...</span>
+            <span class="shop-dot">•</span>
+            <span>Perlengkapan bayi &amp; anak</span>
+          </p>
+        </div>
+        <a
+          class="shop-chat-btn"
+          href="https://wa.me/6282251687375?text=Halo%20Admin%2C%20saya%20mau%20tanya%20barang%20di%20Katalog%20Gudang%20Preloved"
+          target="_blank"
+          rel="noopener"
+        >💬 Chat</a>
+      </div>
+      <div class="rek-strip">
         💳 Rekening Bersama resmi hanya pada <strong>**** **** *** 534</strong> a.n. <strong>Novie Rahmawati</strong>
       </div>
-    </div>
-  </div>
+    </section>
 
-  <div class="sticky-controls">
-    <input type="text" id="keyword" class="search-box" placeholder="Cari barang..." oninput="filterData()">
-    <div class="tabs" id="categoryTabs">
-      <button class="tab-btn active" onclick="setCategory('Semua', this)">Semua Kategori</button>
-      <button class="tab-btn" onclick="setCategory('Stroller', this)">Stroller</button>
-      <button class="tab-btn" onclick="setCategory('Car Seat', this)">Car Seat</button>
-      <button class="tab-btn" onclick="setCategory('Bouncer', this)">Bouncer</button>
-      <button class="tab-btn" onclick="setCategory('Gendongan Bayi', this)">Gendongan Bayi</button>
-      <button class="tab-btn" onclick="setCategory('Lainnya', this)">Lainnya</button>
-    </div>
-  </div>
+    <!-- Category Icon Rail -->
+    <section class="cat-section" aria-label="Kategori Barang">
+      <div class="cat-rail" id="categoryRail"></div>
+    </section>
 
-  <div class="container">
-    <div id="loader" role="status" aria-live="polite">
-      <span class="loader-icon" aria-hidden="true">🧸</span>
-      <div class="loader-message">Sebentar ya, barang lucunya lagi disiapkan...</div>
-      <div class="loader-track" role="progressbar" aria-label="Memuat daftar barang">
-        <div class="loader-progress"></div>
+    <!-- Sort & Result Bar -->
+    <div class="sort-bar">
+      <div class="sort-tabs" role="tablist" aria-label="Urutkan barang">
+        <button type="button" class="sort-tab active" data-sort="newest">Terbaru</button>
+        <button type="button" class="sort-tab" data-sort="az">A–Z</button>
+        <button type="button" class="sort-tab" data-sort="za">Z–A</button>
       </div>
+      <span id="resultCount" class="result-count">Memuat...</span>
     </div>
-    <div id="catalog" class="grid"></div>
-  </div>
+
+    <!-- Active Filter Chips -->
+    <div id="activeFilterBar" class="active-filter-bar hidden"></div>
+
+    <!-- Catalog Product Grid -->
+    <section class="catalog-wrap">
+      <div id="loader" class="skeleton-grid" role="status" aria-live="polite" aria-label="Memuat katalog barang">
+        <div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-lines"><div class="skeleton-line"></div><div class="skeleton-line short"></div><div class="skeleton-line btn"></div></div></div>
+        <div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-lines"><div class="skeleton-line"></div><div class="skeleton-line short"></div><div class="skeleton-line btn"></div></div></div>
+        <div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-lines"><div class="skeleton-line"></div><div class="skeleton-line short"></div><div class="skeleton-line btn"></div></div></div>
+        <div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-lines"><div class="skeleton-line"></div><div class="skeleton-line short"></div><div class="skeleton-line btn"></div></div></div>
+        <div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-lines"><div class="skeleton-line"></div><div class="skeleton-line short"></div><div class="skeleton-line btn"></div></div></div>
+        <div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-lines"><div class="skeleton-line"></div><div class="skeleton-line short"></div><div class="skeleton-line btn"></div></div></div>
+      </div>
+      <div id="catalog" class="grid"></div>
+    </section>
+  </main>
 
   <footer class="site-footer">
     <a href="admin.html" class="admin-link">🔒 Login Admin</a>
   </footer>
 
-  <div id="imgModal" class="modal" onclick="closeModal(event)">
-    <button class="modal-close" onclick="closeModal()" aria-label="Tutup">&times;</button>
-    <img id="modalImg" class="modal-img" src="" alt="" referrerpolicy="no-referrer">
-    <div class="modal-caption">
-      <div id="modalTitle" class="modal-title"></div>
-      <div>
-        <span id="modalSold" class="modal-sold" style="display:none;">Terjual</span>
+  <!-- Mobile Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="Menu Navigasi">
+    <button type="button" id="navHomeBtn" class="bnav-item active">
+      <span class="bnav-icon" aria-hidden="true">🏠</span>
+      <span>Beranda</span>
+    </button>
+    <button type="button" id="navSearchBtn" class="bnav-item">
+      <span class="bnav-icon" aria-hidden="true">🔍</span>
+      <span>Cari</span>
+    </button>
+    <button type="button" id="navFavBtn" class="bnav-item">
+      <span class="bnav-icon" aria-hidden="true">❤️</span>
+      <span>Favorit</span>
+      <span id="navFavBadge" class="bnav-badge hidden">0</span>
+    </button>
+    <a
+      class="bnav-item"
+      href="https://wa.me/6282251687375?text=Halo%20Admin%2C%20saya%20mau%20tanya%20barang%20di%20Katalog%20Gudang%20Preloved"
+      target="_blank"
+      rel="noopener"
+    >
+      <span class="bnav-icon" aria-hidden="true">💬</span>
+      <span>Chat WA</span>
+    </a>
+  </nav>
+
+  <!-- Product Detail Modal / Bottom Sheet -->
+  <div id="imgModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="detail-sheet">
+      <div class="sheet-scroll">
+        <div class="detail-media">
+          <div class="detail-top-actions">
+            <button type="button" id="modalShareBtn" class="sheet-round-btn" aria-label="Bagikan link barang">↗</button>
+            <button type="button" id="modalCloseBtn" class="sheet-round-btn" aria-label="Tutup">&times;</button>
+          </div>
+          <img id="modalImg" class="detail-img" src="" alt="" referrerpolicy="no-referrer">
+        </div>
+        <div class="detail-content">
+          <div class="detail-badges">
+            <span id="modalCategory" class="mini-tag mini-tag-preloved">Preloved</span>
+            <span id="modalStatusBadge" class="mini-tag mini-tag-ready">Tersedia</span>
+            <span id="modalSold" class="mini-tag hidden" style="color:#b91c1c; border:1px solid #fecaca; background:#fee2e2;">Terjual</span>
+          </div>
+          <h2 id="modalTitle" class="detail-title"></h2>
+          <div id="modalDescBox" class="detail-info-box hidden">
+            <div class="detail-info-label">Informasi Barang</div>
+            <p id="modalDesc" class="detail-desc"></p>
+          </div>
+          <div class="detail-rek-note">
+            💳 Transaksi aman melalui Rekening Bersama resmi <strong>**** **** *** 534</strong> a.n. <strong>Novie Rahmawati</strong>.
+          </div>
+        </div>
       </div>
-      <div id="modalDesc" class="modal-desc"></div>
-      <a id="modalWaBtn" class="modal-wa-btn" href="#" target="_blank" rel="noopener" style="display:none;">
-        💬 Tanya Barang Ini via WA
-      </a>
+      <div class="sheet-footer">
+        <button type="button" id="modalFavBtn" class="sheet-fav-btn">♡ Simpan</button>
+        <a id="modalWaBtn" class="sheet-wa-btn" href="#" target="_blank" rel="noopener">💬 Tanya Barang Ini via WA</a>
+      </div>
     </div>
   </div>
+
+  <!-- Favorites / Daftar Tanya Sheet -->
+  <div id="favModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="favModalTitle">
+    <div class="detail-sheet">
+      <div class="fav-header">
+        <h3 id="favModalTitle">❤️ Barang Favorit</h3>
+        <button type="button" id="favCloseBtn" class="fav-close" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="sheet-scroll">
+        <div id="favList" class="fav-list"></div>
+      </div>
+      <div class="sheet-footer">
+        <a id="favWaAllBtn" class="sheet-wa-btn" href="#" target="_blank" rel="noopener">💬 Tanya Semua via WA</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbxycXre4wa18WkJpW7RZp6gvDPlTomWVDBRZ90KRMIrwCyT-Fp0ydX9fKuYIs2G2k581Q/exec";
     const WA_ADMIN = "6282251687375";
+    const RECENT_SEARCH_KEY = "gp_recent_searches";
+    const FAVORITES_KEY = "gp_favorites";
+
+    const CATEGORIES = [
+      { id: "Semua", label: "Semua", icon: "🛍️" },
+      { id: "Stroller", label: "Stroller", icon: "🛒" },
+      { id: "Car Seat", label: "Car Seat", icon: "🚗" },
+      { id: "Bouncer", label: "Bouncer", icon: "🪑" },
+      { id: "Gendongan Bayi", label: "Gendongan", icon: "🤱" },
+      { id: "Lainnya", label: "Lainnya", icon: "🧸" }
+    ];
+
     let allItems = [];
+    let availableItems = [];
     let displayedItems = [];
-    let activeCategory = 'Semua';
+    let activeCategory = "Semua";
+    let activeSort = "newest";
+    let currentModalItem = null;
+    let favoriteKeys = loadJsonArray(FAVORITES_KEY);
+    let recentSearches = loadJsonArray(RECENT_SEARCH_KEY);
+    let toastTimer = null;
 
-    fetch(API_URL)
-      .then(res => {
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        return res.json();
-      })
-      .then(data => {
-        allItems = Array.isArray(data) ? data : [];
-        document.getElementById('loader').style.display = 'none';
+    function loadJsonArray(key) {
+      try {
+        const raw = localStorage.getItem(key);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
 
-        // Jika halaman dibuka dari link barang (?barang=...), otomatis tampilkan barang tersebut
-        const params = new URLSearchParams(window.location.search);
-        const barangParam = params.get('barang');
-        if (barangParam) {
-          document.getElementById('keyword').value = barangParam;
-        }
-
-        filterData();
-      })
-      .catch(err => {
-        document.getElementById('loader').innerText = 'Gagal memuat data: ' + err.message;
-      });
+    function saveJsonArray(key, arr) {
+      try {
+        localStorage.setItem(key, JSON.stringify(arr));
+      } catch (e) {}
+    }
 
     function escapeHtml(text) {
-      return String(text || '')
+      return String(text || "")
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function showToast(message) {
+      const el = document.getElementById("toast");
+      el.textContent = message;
+      el.classList.add("show");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () {
+        el.classList.remove("show");
+      }, 2400);
+    }
+
+    function getItemKey(item) {
+      return String((item && item.nama) || "").trim().toLowerCase();
+    }
+
+    function isFavorite(item) {
+      const key = getItemKey(item);
+      return Boolean(key) && favoriteKeys.indexOf(key) !== -1;
+    }
+
+    function isItemSold(item) {
+      return String((item && item.status) || "").trim().toLowerCase() === "terjual";
+    }
+
+    function matchesCategory(item, category) {
+      if (category === "Semua") return true;
+      const nama = String(item.nama || "").toLowerCase();
+      const jenis = String(item.jenis || "").trim().toLowerCase();
+      const isCarSeat = jenis.replace(/\s+/g, "") === "carseat";
+      const isBouncer = jenis.includes("bouncer") || nama.includes("bouncer");
+
+      if (category === "Stroller") return jenis === "stroller";
+      if (category === "Car Seat") return isCarSeat;
+      if (category === "Bouncer") return isBouncer;
+      if (category === "Gendongan Bayi") return jenis === "gendongan bayi";
+      if (category === "Lainnya") {
+        return jenis !== "stroller" && jenis !== "gendongan bayi" && !isCarSeat && !isBouncer;
+      }
+      return true;
     }
 
     function getItemLink(item) {
-      const baseUrl = window.location.href.split('?')[0].split('#')[0];
-      return baseUrl + '?barang=' + encodeURIComponent(item.nama || '');
+      const baseUrl = window.location.href.split("?")[0].split("#")[0];
+      return baseUrl + "?barang=" + encodeURIComponent(item.nama || "");
     }
 
     function getWaItemUrl(item) {
       const linkBarang = getItemLink(item);
       const pesan =
-        `Halo Admin, apakah barang ini masih tersedia?\n\n` +
-        `Nama Barang: ${item.nama || '-'}\n` +
-        `Link Barang: ${linkBarang}`;
-      return `https://wa.me/${WA_ADMIN}?text=${encodeURIComponent(pesan)}`;
+        "Halo Admin, apakah barang ini masih tersedia?\n\n" +
+        "Nama Barang: " + (item.nama || "-") + "\n" +
+        "Link Barang: " + linkBarang;
+      return "https://wa.me/" + WA_ADMIN + "?text=" + encodeURIComponent(pesan);
     }
 
-    function setCategory(category, btnEl) {
-      activeCategory = category;
-      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
-      if (btnEl) btnEl.classList.add('active');
+    function getFavoriteItems() {
+      const seen = {};
+      return availableItems.filter(function (item) {
+        const key = getItemKey(item);
+        if (!key || seen[key]) return false;
+        if (favoriteKeys.indexOf(key) !== -1) {
+          seen[key] = true;
+          return true;
+        }
+        return false;
+      });
+    }
+
+    function syncFavBadges() {
+      const favCount = getFavoriteItems().length;
+      const headerBadge = document.getElementById("headerFavBadge");
+      const navBadge = document.getElementById("navFavBadge");
+
+      headerBadge.textContent = favCount;
+      headerBadge.classList.toggle("hidden", favCount === 0);
+
+      navBadge.textContent = favCount;
+      navBadge.classList.toggle("hidden", favCount === 0);
+
+      if (currentModalItem) {
+        const fav = isFavorite(currentModalItem);
+        const modalFavBtn = document.getElementById("modalFavBtn");
+        modalFavBtn.classList.toggle("active", fav);
+        modalFavBtn.textContent = fav ? "❤️ Tersimpan" : "♡ Simpan";
+      }
+    }
+
+    function toggleFavoriteByItem(item) {
+      const key = getItemKey(item);
+      if (!key) return;
+      const idx = favoriteKeys.indexOf(key);
+      if (idx === -1) {
+        favoriteKeys.unshift(key);
+        showToast("Disimpan ke Favorit ❤️");
+      } else {
+        favoriteKeys.splice(idx, 1);
+        showToast("Dihapus dari Favorit");
+      }
+      saveJsonArray(FAVORITES_KEY, favoriteKeys);
+      syncFavBadges();
+      renderCards(displayedItems);
+      if (document.getElementById("favModal").classList.contains("open")) {
+        renderFavModal();
+      }
+    }
+
+    function addRecentSearch(term) {
+      const cleaned = String(term || "").trim();
+      if (cleaned.length < 2) return;
+      recentSearches = recentSearches.filter(function (t) {
+        return t.toLowerCase() !== cleaned.toLowerCase();
+      });
+      recentSearches.unshift(cleaned);
+      recentSearches = recentSearches.slice(0, 5);
+      saveJsonArray(RECENT_SEARCH_KEY, recentSearches);
+    }
+
+    function renderCategoryRail() {
+      const rail = document.getElementById("categoryRail");
+      rail.innerHTML = CATEGORIES.map(function (cat) {
+        const count = availableItems.filter(function (item) {
+          return matchesCategory(item, cat.id);
+        }).length;
+        const isActive = activeCategory === cat.id;
+        return (
+          '<button type="button" class="cat-tile ' + (isActive ? "active" : "") + '" data-cat="' + escapeHtml(cat.id) + '">' +
+            '<span class="cat-icon" aria-hidden="true">' + cat.icon + "</span>" +
+            '<span class="cat-label">' + escapeHtml(cat.label) + "</span>" +
+            '<span class="cat-count">' + count + "</span>" +
+          "</button>"
+        );
+      }).join("");
+    }
+
+    function setCategory(category) {
+      activeCategory = category || "Semua";
+      renderCategoryRail();
       filterData();
     }
 
+    function resetAllFilters() {
+      document.getElementById("keyword").value = "";
+      document.getElementById("clearSearchBtn").classList.add("hidden");
+      activeCategory = "Semua";
+      renderCategoryRail();
+      closeSearchDropdown();
+      filterData();
+    }
+
+    function renderActiveFilterBar(keywordRaw) {
+      const bar = document.getElementById("activeFilterBar");
+      const chips = [];
+      if (activeCategory !== "Semua") {
+        chips.push('<span class="filter-chip">Kategori: ' + escapeHtml(activeCategory) + "</span>");
+      }
+      if (keywordRaw) {
+        chips.push('<span class="filter-chip">Cari: "' + escapeHtml(keywordRaw) + '"</span>');
+      }
+
+      if (chips.length === 0) {
+        bar.innerHTML = "";
+        bar.classList.add("hidden");
+        return;
+      }
+
+      bar.innerHTML =
+        chips.join("") +
+        '<button type="button" class="filter-chip-reset" id="resetFiltersBtn">Reset filter</button>';
+      bar.classList.remove("hidden");
+    }
+
     function filterData() {
-      const keyword = document.getElementById('keyword').value.toLowerCase();
+      const keywordRaw = document.getElementById("keyword").value.trim();
+      const keyword = keywordRaw.toLowerCase();
 
-      const filtered = allItems.filter(item => {
-        const isSold = String(item.status || '').trim().toLowerCase() === 'terjual';
-        const nama = String(item.nama || '').toLowerCase();
-        const info = String(item.informasi || '').toLowerCase();
-        const namaMatch = nama.includes(keyword) || info.includes(keyword);
-        const jenis = String(item.jenis || '').trim().toLowerCase();
-        const isCarSeat = jenis.replace(/\s+/g, '') === 'carseat';
-        const isBouncer = jenis.includes('bouncer') || nama.includes('bouncer');
+      document.getElementById("clearSearchBtn").classList.toggle("hidden", !keywordRaw);
 
-        let categoryMatch = true;
-        if (activeCategory === 'Stroller') {
-          categoryMatch = jenis === 'stroller';
-        } else if (activeCategory === 'Car Seat') {
-          categoryMatch = isCarSeat;
-        } else if (activeCategory === 'Bouncer') {
-          categoryMatch = isBouncer;
-        } else if (activeCategory === 'Gendongan Bayi') {
-          categoryMatch = jenis === 'gendongan bayi';
-        } else if (activeCategory === 'Lainnya') {
-          categoryMatch = jenis !== 'stroller' &&
-            jenis !== 'gendongan bayi' &&
-            !isCarSeat &&
-            !isBouncer;
-        }
-
-        return !isSold && namaMatch && categoryMatch;
+      let filtered = availableItems.filter(function (item) {
+        const nama = String(item.nama || "").toLowerCase();
+        const jenis = String(item.jenis || "").toLowerCase();
+        const info = String(item.informasi || "").toLowerCase();
+        const namaMatch = !keyword || nama.includes(keyword) || jenis.includes(keyword) || info.includes(keyword);
+        return namaMatch && matchesCategory(item, activeCategory);
       });
 
+      if (activeSort === "newest") {
+        filtered = filtered.slice().sort(function (a, b) {
+          const rA = Number(a.row) || 0;
+          const rB = Number(b.row) || 0;
+          if (rA !== rB) return rB - rA;
+          return 0;
+        });
+      } else if (activeSort === "az") {
+        filtered = filtered.slice().sort(function (a, b) {
+          return String(a.nama || "").localeCompare(String(b.nama || ""), "id", { sensitivity: "base" });
+        });
+      } else if (activeSort === "za") {
+        filtered = filtered.slice().sort(function (a, b) {
+          return String(b.nama || "").localeCompare(String(a.nama || ""), "id", { sensitivity: "base" });
+        });
+      }
+
+      document.getElementById("resultCount").textContent = filtered.length + " barang";
+      renderActiveFilterBar(keywordRaw);
       renderCards(filtered);
     }
 
     function renderCards(items) {
       displayedItems = items;
-      const container = document.getElementById('catalog');
+      const container = document.getElementById("catalog");
+
       if (items.length === 0) {
-        container.innerHTML = '<p style="text-align:center; grid-column: 1/-1; color:#64748b;">Barang tidak ditemukan.</p>';
+        container.innerHTML =
+          '<div class="empty-state">' +
+            '<div class="empty-icon" aria-hidden="true">🔍</div>' +
+            '<div class="empty-title">Barang belum ditemukan</div>' +
+            '<div class="empty-sub">Coba kata kunci lain atau pilih kategori lainnya.</div>' +
+            '<button type="button" class="empty-btn" data-reset-all="1">Lihat Semua Barang</button>' +
+          "</div>";
         return;
       }
 
-      container.innerHTML = items.map((item, idx) => {
-        const nama = escapeHtml(item.nama);
-        const info = String(item.informasi || '').trim();
-        const foto = item.foto ? escapeHtml(item.foto) : '';
-        const isSold = String(item.status || '').toLowerCase() === 'terjual';
+      container.innerHTML = items.map(function (item, idx) {
+        const nama = escapeHtml(item.nama || "-");
+        const jenisRaw = String(item.jenis || "").trim();
+        const info = String(item.informasi || "").trim();
+        const foto = item.foto ? escapeHtml(item.foto) : "";
         const waUrl = getWaItemUrl(item);
+        const fav = isFavorite(item);
 
-        return `
-          <div class="card ${isSold ? 'sold' : ''}">
-            ${foto
-              ? `<div class="img-wrap" onclick="openModal(${idx})">
-                   <img src="${foto}" alt="${nama}" referrerpolicy="no-referrer" loading="lazy" onerror="this.parentElement.outerHTML='<div class=\\'no-img\\'>Foto belum tersedia</div>'">
-                   <span class="photo-heart" aria-hidden="true">♥</span>
-                   <span class="zoom-hint">🔍</span>
-                 </div>`
-              : `<div class="no-img">Foto belum tersedia</div>`
-            }
-            <h3>${nama}</h3>
-            ${info ? `<p class="card-desc" onclick="openModal(${idx})" title="Lihat informasi lengkap">${escapeHtml(info)}</p>` : ''}
-            <div class="card-footer">
-              ${isSold ? `<span class="sold-text">Terjual</span>` : ''}
-            </div>
-            ${isSold
-              ? `<button class="card-wa-btn disabled" disabled>Sudah Terjual</button>`
-              : `<a class="card-wa-btn" href="${waUrl}" target="_blank" rel="noopener">💬 Tanya WA</a>`
-            }
-          </div>
-        `;
-      }).join('');
+        return (
+          '<article class="card">' +
+            '<div class="img-wrap" data-open-idx="' + idx + '">' +
+              (foto
+                ? '<img src="' + foto + '" alt="' + nama + '" referrerpolicy="no-referrer" loading="lazy" onerror="this.outerHTML=\'<div class=\\\'no-img\\\'>Foto belum tersedia</div>\'">'
+                : '<div class="no-img">Foto belum tersedia</div>') +
+              (jenisRaw ? '<span class="card-cat-tag">' + escapeHtml(jenisRaw) + "</span>" : "") +
+              '<button type="button" class="fav-btn ' + (fav ? "active" : "") + '" data-fav-idx="' + idx + '" aria-label="' + (fav ? "Hapus dari favorit" : "Simpan ke favorit") + '">' +
+                (fav ? "❤️" : "♡") +
+              "</button>" +
+            "</div>" +
+            '<div class="card-body">' +
+              '<h3 class="card-title" data-open-idx="' + idx + '">' + nama + "</h3>" +
+              (info ? '<p class="card-desc" data-open-idx="' + idx + '" title="Lihat informasi lengkap">' + escapeHtml(info) + "</p>" : "") +
+              '<div class="card-tags">' +
+                '<span class="mini-tag mini-tag-preloved">Preloved</span>' +
+                '<span class="mini-tag mini-tag-ready">Tersedia</span>' +
+              "</div>" +
+              '<a class="card-wa-btn" href="' + waUrl + '" target="_blank" rel="noopener">💬 Tanya WA</a>' +
+            "</div>" +
+          "</article>"
+        );
+      }).join("");
     }
 
-    function openModal(idx) {
-      const item = displayedItems[idx];
+    function openDetailModal(item) {
       if (!item) return;
+      currentModalItem = item;
 
-      const infoText = String(item.informasi || '').trim();
-      if (!item.foto && !infoText) return;
-
-      const isSold = String(item.status || '').toLowerCase() === 'terjual';
-      const modalImg = document.getElementById('modalImg');
+      const infoText = String(item.informasi || "").trim();
+      const isSold = isItemSold(item);
+      const modalImg = document.getElementById("modalImg");
 
       if (item.foto) {
-        const highResFoto = item.foto.replace('&sz=w600', '&sz=w1200');
-        modalImg.src = highResFoto;
-        modalImg.alt = item.nama || '';
-        modalImg.style.display = '';
+        modalImg.src = String(item.foto).replace("&sz=w600", "&sz=w1200");
+        modalImg.alt = item.nama || "";
+        modalImg.style.display = "block";
       } else {
-        modalImg.src = '';
-        modalImg.alt = '';
-        modalImg.style.display = 'none';
+        modalImg.src = "";
+        modalImg.alt = "";
+        modalImg.style.display = "none";
       }
 
-      const titleEl = document.getElementById('modalTitle');
-      titleEl.innerText = item.nama || '';
-      titleEl.classList.toggle('sold-title', isSold);
+      document.getElementById("modalTitle").textContent = item.nama || "-";
+      document.getElementById("modalCategory").textContent = item.jenis ? String(item.jenis) : "Preloved";
+      document.getElementById("modalStatusBadge").classList.toggle("hidden", isSold);
+      document.getElementById("modalSold").classList.toggle("hidden", !isSold);
 
-      document.getElementById('modalSold').style.display = isSold ? 'inline-block' : 'none';
+      const descBox = document.getElementById("modalDescBox");
+      document.getElementById("modalDesc").textContent = infoText;
+      descBox.classList.toggle("hidden", !infoText);
 
-      const descEl = document.getElementById('modalDesc');
-      descEl.textContent = infoText;
-      descEl.style.display = infoText ? 'block' : 'none';
+      const waBtn = document.getElementById("modalWaBtn");
+      waBtn.href = getWaItemUrl(item);
+      waBtn.classList.toggle("hidden", isSold);
 
-      const modalWaBtn = document.getElementById('modalWaBtn');
-      if (isSold) {
-        modalWaBtn.style.display = 'none';
-      } else {
-        modalWaBtn.href = getWaItemUrl(item);
-        modalWaBtn.style.display = 'inline-flex';
+      syncFavBadges();
+      closeSearchDropdown();
+
+      document.getElementById("imgModal").classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeDetailModal() {
+      document.getElementById("imgModal").classList.remove("open");
+      if (!document.getElementById("favModal").classList.contains("open")) {
+        document.body.style.overflow = "";
+      }
+      currentModalItem = null;
+    }
+
+    function renderFavModal() {
+      const favItems = getFavoriteItems();
+      const listEl = document.getElementById("favList");
+      const waAllBtn = document.getElementById("favWaAllBtn");
+
+      if (favItems.length === 0) {
+        listEl.innerHTML =
+          '<div class="empty-state" style="padding:26px 12px;">' +
+            '<div class="empty-icon" aria-hidden="true">♡</div>' +
+            '<div class="empty-title">Belum ada barang favorit</div>' +
+            '<div class="empty-sub">Ketuk ikon hati di foto barang untuk menyimpan lalu tanyakan sekaligus lewat WA.</div>' +
+          "</div>";
+        waAllBtn.classList.add("hidden");
+        return;
       }
 
-      document.getElementById('imgModal').classList.add('open');
-      document.body.style.overflow = 'hidden';
+      listEl.innerHTML = favItems.map(function (item, idx) {
+        const foto = item.foto ? escapeHtml(item.foto) : "";
+        return (
+          '<div class="fav-item">' +
+            (foto
+              ? '<img class="fav-thumb" src="' + foto + '" alt="' + escapeHtml(item.nama) + '" referrerpolicy="no-referrer" data-fav-open="' + idx + '">'
+              : '<div class="fav-thumb" data-fav-open="' + idx + '">🧸</div>') +
+            '<div class="fav-info" data-fav-open="' + idx + '">' +
+              '<div class="fav-name">' + escapeHtml(item.nama || "-") + "</div>" +
+              '<div class="fav-cat">' + escapeHtml(item.jenis || "Preloved") + "</div>" +
+            "</div>" +
+            '<button type="button" class="fav-remove" data-fav-remove="' + idx + '">Hapus</button>' +
+          "</div>"
+        );
+      }).join("");
+
+      const lines = favItems.map(function (item, i) {
+        return (i + 1) + ". " + (item.nama || "-") + "\n   " + getItemLink(item);
+      }).join("\n");
+      const pesan = "Halo Admin, saya mau tanya ketersediaan barang berikut:\n\n" + lines;
+      waAllBtn.href = "https://wa.me/" + WA_ADMIN + "?text=" + encodeURIComponent(pesan);
+      waAllBtn.textContent = "💬 Tanya Semua via WA (" + favItems.length + ")";
+      waAllBtn.classList.remove("hidden");
     }
 
-    function closeModal(event) {
-      if (event && event.target.id !== 'imgModal') return;
-      document.getElementById('imgModal').classList.remove('open');
-      document.body.style.overflow = '';
+    function openFavModal() {
+      closeSearchDropdown();
+      renderFavModal();
+      document.getElementById("favModal").classList.add("open");
+      document.body.style.overflow = "hidden";
     }
 
-    document.addEventListener('keydown', function(e) {
-      if (e.key === 'Escape') closeModal();
+    function closeFavModal() {
+      document.getElementById("favModal").classList.remove("open");
+      if (!document.getElementById("imgModal").classList.contains("open")) {
+        document.body.style.overflow = "";
+      }
+    }
+
+    function renderSearchDropdown() {
+      const dd = document.getElementById("searchDropdown");
+      const queryRaw = document.getElementById("keyword").value.trim();
+      const query = queryRaw.toLowerCase();
+
+      if (!query) {
+        let html = "";
+
+        if (recentSearches.length > 0) {
+          html +=
+            '<div class="dd-section">' +
+              '<div class="dd-head">' +
+                "<span>Pencarian Terakhir</span>" +
+                '<button type="button" class="dd-clear-btn" data-dd-clear="1">Hapus</button>' +
+              "</div>" +
+              '<div class="dd-chips">' +
+                recentSearches.map(function (term) {
+                  return '<button type="button" class="dd-chip" data-dd-term="' + escapeHtml(term) + '">' + escapeHtml(term) + "</button>";
+                }).join("") +
+              "</div>" +
+            "</div>";
+        }
+
+        const popularChips = ["Stroller", "Car Seat", "Bouncer", "Gendongan", "Joie", "Baby Walker"];
+        html +=
+          '<div class="dd-section">' +
+            '<div class="dd-head"><span>Pencarian Populer</span></div>' +
+            '<div class="dd-chips">' +
+              popularChips.map(function (term) {
+                return '<button type="button" class="dd-chip" data-dd-term="' + escapeHtml(term) + '">' + escapeHtml(term) + "</button>";
+              }).join("") +
+            "</div>" +
+          "</div>";
+
+        dd.innerHTML = html;
+        return;
+      }
+
+      const matches = availableItems.filter(function (item) {
+        const nama = String(item.nama || "").toLowerCase();
+        const jenis = String(item.jenis || "").toLowerCase();
+        const info = String(item.informasi || "").toLowerCase();
+        return nama.includes(query) || jenis.includes(query) || info.includes(query);
+      }).slice(0, 6);
+
+      if (matches.length === 0) {
+        dd.innerHTML = '<div class="dd-empty">Tidak ada saran untuk "' + escapeHtml(queryRaw) + '".</div>';
+        return;
+      }
+
+      dd.innerHTML =
+        '<div class="dd-head"><span>Hasil Cepat</span><span>' + matches.length + " saran</span></div>" +
+        matches.map(function (item) {
+          const idxAll = availableItems.indexOf(item);
+          const foto = item.foto ? escapeHtml(item.foto) : "";
+          return (
+            '<button type="button" class="dd-item" data-dd-item-idx="' + idxAll + '">' +
+              (foto
+                ? '<img class="dd-thumb" src="' + foto + '" alt="" referrerpolicy="no-referrer">'
+                : '<span class="dd-thumb" aria-hidden="true">🧸</span>') +
+              '<span class="dd-item-body">' +
+                '<div class="dd-item-name">' + escapeHtml(item.nama || "-") + "</div>" +
+                '<div class="dd-item-cat">' + escapeHtml(item.jenis || "Preloved") + " • Tersedia</div>" +
+              "</span>" +
+            "</button>"
+          );
+        }).join("");
+    }
+
+    function openSearchDropdown() {
+      renderSearchDropdown();
+      document.getElementById("searchDropdown").classList.remove("hidden");
+      document.getElementById("searchBackdrop").classList.remove("hidden");
+    }
+
+    function closeSearchDropdown() {
+      document.getElementById("searchDropdown").classList.add("hidden");
+      document.getElementById("searchBackdrop").classList.add("hidden");
+    }
+
+    async function loadCatalog() {
+      try {
+        const res = await fetch(API_URL);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        allItems = Array.isArray(data) ? data : [];
+        availableItems = allItems.filter(function (item) {
+          return !isItemSold(item);
+        });
+
+        document.getElementById("loader").classList.add("hidden");
+        document.getElementById("shopItemCount").textContent = availableItems.length + " barang tersedia";
+
+        renderCategoryRail();
+        syncFavBadges();
+
+        const params = new URLSearchParams(window.location.search);
+        const barangParam = params.get("barang");
+        if (barangParam) {
+          document.getElementById("keyword").value = barangParam;
+        }
+
+        filterData();
+      } catch (err) {
+        document.getElementById("loader").classList.add("hidden");
+        document.getElementById("shopItemCount").textContent = "Gagal memuat";
+        document.getElementById("resultCount").textContent = "0 barang";
+        document.getElementById("catalog").innerHTML =
+          '<div class="empty-state">' +
+            '<div class="empty-icon" aria-hidden="true">⚠️</div>' +
+            '<div class="empty-title">Gagal memuat katalog</div>' +
+            '<div class="empty-sub">' + escapeHtml(err.message) + "</div>" +
+            '<button type="button" class="empty-btn" id="retryLoadBtn">Muat Ulang</button>' +
+          "</div>";
+        const retryBtn = document.getElementById("retryLoadBtn");
+        if (retryBtn) {
+          retryBtn.addEventListener("click", function () {
+            window.location.reload();
+          });
+        }
+      }
+    }
+
+    /* ==================== EVENT LISTENERS ==================== */
+
+    const keywordInput = document.getElementById("keyword");
+
+    keywordInput.addEventListener("focus", openSearchDropdown);
+    keywordInput.addEventListener("input", function () {
+      filterData();
+      if (!document.getElementById("searchDropdown").classList.contains("hidden")) {
+        renderSearchDropdown();
+      } else {
+        openSearchDropdown();
+      }
     });
+    keywordInput.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        addRecentSearch(keywordInput.value);
+        closeSearchDropdown();
+        keywordInput.blur();
+        filterData();
+      }
+    });
+
+    document.getElementById("clearSearchBtn").addEventListener("click", function () {
+      keywordInput.value = "";
+      filterData();
+      keywordInput.focus();
+      openSearchDropdown();
+    });
+
+    document.getElementById("searchBackdrop").addEventListener("click", closeSearchDropdown);
+
+    document.getElementById("searchDropdown").addEventListener("click", function (e) {
+      if (e.target.closest("[data-dd-clear]")) {
+        recentSearches = [];
+        saveJsonArray(RECENT_SEARCH_KEY, recentSearches);
+        renderSearchDropdown();
+        return;
+      }
+
+      const chip = e.target.closest("[data-dd-term]");
+      if (chip) {
+        const term = chip.getAttribute("data-dd-term") || "";
+        keywordInput.value = term;
+        addRecentSearch(term);
+        closeSearchDropdown();
+        filterData();
+        return;
+      }
+
+      const itemBtn = e.target.closest("[data-dd-item-idx]");
+      if (itemBtn) {
+        const idx = parseInt(itemBtn.getAttribute("data-dd-item-idx"), 10);
+        const item = availableItems[idx];
+        if (item) {
+          addRecentSearch(keywordInput.value);
+          openDetailModal(item);
+        }
+      }
+    });
+
+    document.getElementById("categoryRail").addEventListener("click", function (e) {
+      const tile = e.target.closest("[data-cat]");
+      if (!tile) return;
+      setCategory(tile.getAttribute("data-cat"));
+    });
+
+    document.querySelectorAll(".sort-tab").forEach(function (tab) {
+      tab.addEventListener("click", function () {
+        document.querySelectorAll(".sort-tab").forEach(function (t) {
+          t.classList.remove("active");
+        });
+        this.classList.add("active");
+        activeSort = this.getAttribute("data-sort") || "newest";
+        filterData();
+      });
+    });
+
+    document.getElementById("activeFilterBar").addEventListener("click", function (e) {
+      if (e.target.id === "resetFiltersBtn") {
+        resetAllFilters();
+      }
+    });
+
+    document.getElementById("catalog").addEventListener("click", function (e) {
+      if (e.target.closest("[data-reset-all]")) {
+        resetAllFilters();
+        return;
+      }
+
+      const favBtn = e.target.closest("[data-fav-idx]");
+      if (favBtn) {
+        const idx = parseInt(favBtn.getAttribute("data-fav-idx"), 10);
+        const item = displayedItems[idx];
+        if (item) toggleFavoriteByItem(item);
+        return;
+      }
+
+      const openTarget = e.target.closest("[data-open-idx]");
+      if (openTarget) {
+        const idx = parseInt(openTarget.getAttribute("data-open-idx"), 10);
+        const item = displayedItems[idx];
+        if (item) openDetailModal(item);
+      }
+    });
+
+    document.getElementById("headerFavBtn").addEventListener("click", openFavModal);
+    document.getElementById("navFavBtn").addEventListener("click", openFavModal);
+    document.getElementById("navHomeBtn").addEventListener("click", function () {
+      resetAllFilters();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    document.getElementById("navSearchBtn").addEventListener("click", function () {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      setTimeout(function () {
+        keywordInput.focus();
+        openSearchDropdown();
+      }, 160);
+    });
+
+    document.getElementById("modalCloseBtn").addEventListener("click", closeDetailModal);
+    document.getElementById("imgModal").addEventListener("click", function (e) {
+      if (e.target.id === "imgModal") closeDetailModal();
+    });
+    document.getElementById("modalFavBtn").addEventListener("click", function () {
+      if (currentModalItem) toggleFavoriteByItem(currentModalItem);
+    });
+    document.getElementById("modalShareBtn").addEventListener("click", async function () {
+      if (!currentModalItem) return;
+      const link = getItemLink(currentModalItem);
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: currentModalItem.nama || "Gudang Preloved",
+            text: "Cek barang ini di Katalog Gudang Preloved: " + (currentModalItem.nama || ""),
+            url: link
+          });
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
+      try {
+        await navigator.clipboard.writeText(link);
+        showToast("Link barang berhasil disalin!");
+      } catch (err) {
+        showToast("Link: " + link);
+      }
+    });
+
+    document.getElementById("favCloseBtn").addEventListener("click", closeFavModal);
+    document.getElementById("favModal").addEventListener("click", function (e) {
+      if (e.target.id === "favModal") closeFavModal();
+    });
+    document.getElementById("favList").addEventListener("click", function (e) {
+      const remBtn = e.target.closest("[data-fav-remove]");
+      if (remBtn) {
+        const favItems = getFavoriteItems();
+        const idx = parseInt(remBtn.getAttribute("data-fav-remove"), 10);
+        if (favItems[idx]) toggleFavoriteByItem(favItems[idx]);
+        return;
+      }
+
+      const openBtn = e.target.closest("[data-fav-open]");
+      if (openBtn) {
+        const favItems = getFavoriteItems();
+        const idx = parseInt(openBtn.getAttribute("data-fav-open"), 10);
+        if (favItems[idx]) {
+          closeFavModal();
+          openDetailModal(favItems[idx]);
+        }
+      }
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") {
+        closeSearchDropdown();
+        closeDetailModal();
+        closeFavModal();
+      }
+    });
+
+    renderCategoryRail();
+    syncFavBadges();
+    loadCatalog();
   </script>
 </body>
 </html>
